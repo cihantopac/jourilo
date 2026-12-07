@@ -2,7 +2,7 @@
 
 Experience reports from using Jourilo on real projects. Items are triaged against the code when they arrive and
 recurrences are counted; each release plan is made from the whole list at once. F1–F23 came from 1.1.0 and drove 1.2.0;
-F24–F41 came from 1.2.0 and drove 1.2.1 and 1.3.0; F42–F44 came on 2026-11-12.
+F24–F41 came from 1.2.0 and drove 1.2.1 and 1.3.0; F42–F44 came on 2026-11-12; F45–F49 came on 2026-11-26 (on 1.3.0).
 
 ## How to report
 
@@ -61,6 +61,11 @@ One entry per problem, in this shape:
 | F42 | Frameva     | Run setup     | A stale dev server on the target port answered 500 for every chunk; reported as site defects                       | Gap               |
 | F43 | Frameva     | Run output    | With `--repo`, `.jourilo` inside the audited repository tripped its own non-git conformance check                  | Partly (see note) |
 | F44 | Frameva     | Findings      | One cause (a CSP-blocked script) came back as 8 console-error and 8 failed-request findings, one per page          | Gap               |
+| F45 | Frameva     | Findings      | Console and request errors from inside a third-party iframe (Turnstile) counted as the site's own errors           | Gap               |
+| F46 | Frameva     | Source        | `--repo .` mapped no finding to a source file, not even a React #418 with one clear cause                          | Gap               |
+| F47 | Frameva     | Distribution  | An installed plugin at 1.3.0 gives no notice that a newer release (1.6.0) exists                                   | Feature           |
+| F48 | Frameva     | Conversion    | `conv/pricing-period-unclear` fires on one-off packs that say "One-time payment per pack, no subscription"         | Bug               |
+| F49 | Frameva     | Run setup     | Proxy failures (`net::ERR_TUNNEL_CONNECTION_FAILED`) reported among the site's failed third-party requests         | Gap               |
 
 ## Notes per item
 
@@ -153,6 +158,16 @@ One entry per problem, in this shape:
   every page) came back as 8 console-error and 8 failed-request findings whose evidence differed only by the CSP
   nonce. Proposed: collapse findings whose evidence differs only in volatile tokens into one finding with a list of
   affected URLs. Needs its own fixture and review, so it is not in 1.3.0.
+- **F45–F49** — 2026-11-26, on the 1.3.0 plugin against frameva.io (11 URLs, desktop and mobile). It found a real
+  React #418 on `/` and `/tr` (a clock formatted with `Intl.DateTimeFormat` without `timeZone`, so the UTC server and
+  the Europe/Istanbul browser disagree) and pointer-only clickable SVG groups. F45: on `/sign-up`,
+  `jourilo/console-errors` and `jourilo/failed-third-party` list CSP messages raised inside Cloudflare Turnstile's own
+  iframe (its `connect-src`, not the site's); proposed: attribute console messages by frame origin and report
+  third-party-frame messages separately or as needs-review. F46: say in the report that source mapping was attempted,
+  and let a #418 text diff point at the rendering component. F47: a "newer release" notice. F48: the pricing-period
+  rule should accept explicit one-time wording. F49: proxy/tunnel failures are the network path, not the site. Full
+  report: frameva.io repo `docs/tool-feedback/jourilo/2026-11-26-launch-audit-l0.md`. Open: intake, not yet
+  checked against 1.6.0.
 - **F27 again** — the same report (on 1.1.0) found the `aria-label` fieldset false positive; fixed in 1.2.1.
 - **F27 in the field** — the 2026-11-12 Frameva report on 1.2.1 confirms the fix.
 - **F26, F29, F31, F35, F36, F38** — Features for 1.3.0.
@@ -334,6 +349,11 @@ Count each project that reports the same item again here; recurrence decides pri
 | F42  | Frameva                               |
 | F43  | Frameva                               |
 | F44  | Frameva (frameva.io, 1.2.1)           |
+| F45  | Frameva (frameva.io, 1.3.0)           |
+| F46  | Frameva (frameva.io, 1.3.0)           |
+| F47  | Frameva (frameva.io, 1.3.0)           |
+| F48  | Frameva (frameva.io, 1.3.0)           |
+| F49  | Frameva (frameva.io, 1.3.0)           |
 
 ## Status after 1.4.0
 
