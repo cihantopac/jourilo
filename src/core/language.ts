@@ -65,7 +65,10 @@ export function detectLanguage(text: string): Detected | null {
   const [best, second] = scores as [(typeof scores)[number], (typeof scores)[number]];
   // Two signs, and clearly more than the runner-up (Spanish and Portuguese share half of their small words).
   if (best.score < 2 || best.score < second.score * 1.5 || best.score - second.score < 2) return null;
-  return { language: best.language, sure: tokens.length >= 8 && best.score >= 4 };
+  return {
+    language: best.language,
+    sure: (tokens.length >= 8 && best.score >= 4) || (tokens.length >= 5 && best.score >= 6),
+  };
 }
 
 export interface PageText {

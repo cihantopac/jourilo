@@ -88,6 +88,14 @@ export const RULES: RuleInfo[] = [
     ['WCAG 2.2 3.3.8'],
   ),
   rule(
+    'jourilo/label-ignored',
+    'accessibility',
+    'defect',
+    'minor',
+    'A label that screen readers do not read',
+    ['WAI-ARIA 1.2 namefromprohibited'],
+  ),
+  rule(
     'jourilo/page-language',
     'accessibility',
     'defect',

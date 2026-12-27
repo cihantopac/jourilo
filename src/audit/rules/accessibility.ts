@@ -107,6 +107,46 @@ export function axeFindings(obs: PageObservation): Finding[] {
       }),
     );
   }
+  const ignored = obs.axe.ignoredLabels ?? [];
+  if (ignored.length) {
+    out.push(
+      makeFinding({
+        ruleId: 'jourilo/label-ignored',
+        title: 'A label that screen readers do not read',
+        category: 'accessibility',
+        kind: 'defect',
+        severity: 'minor',
+        confidence: 'medium',
+        provenance: 'measured',
+        url: obs.url,
+        viewport: vp,
+        description: `${ignored.length} element(s) without a role, such as a <span>, carry an aria-label that says more than their text. ARIA does not allow a name there, so most screen readers read the text only.`,
+        impact: 'What the label explains does not reach the people it was written for.',
+        recommendation:
+          'Put the words into the element as visually hidden text, or give the element a role that takes a name (e.g. role="img").',
+        standards: [
+          {
+            standard: 'WAI-ARIA 1.2',
+            id: 'namefromprohibited',
+            title: 'Roles which cannot be named',
+            url: 'https://www.w3.org/TR/wai-aria-1.2/#namefromprohibited',
+          },
+        ],
+        evidence: ignored.slice(0, 10).map((n) => ({
+          type: 'element' as const,
+          selector: n.target,
+          snippet: n.html,
+          ...(n.rect ? { rect: n.rect } : {}),
+          ...(obs.screenshot ? { file: obs.screenshot } : {}),
+        })),
+        occurrences: ignored.length,
+        reproduction: [
+          `Open ${obs.url} at the ${vp} viewport.`,
+          `Read \`${ignored[0]!.target}\` with a screen reader and compare it with its aria-label.`,
+        ],
+      }),
+    );
+  }
   for (const issue of obs.axe.incomplete) {
     // Only surface manual-review items that relate to WCAG; best-practice "incomplete" items are noise.
     const standards = wcagFromAxeTags(issue.tags);

@@ -15,6 +15,18 @@ All notable changes are documented here. The project follows [Semantic Versionin
   Names, brands, quotes, addresses, code, links with `hreflang`, `translate="no"` and parts with their own `lang` are left
   out. Run data keeps only the texts that were reported. Fixture: `fixtures/sites/language-lab`.
 
+- `jourilo/label-ignored`: an `aria-label` that says more than the text on an element that may not have a name (minor).
+
+### Changed
+
+- **Fewer items for a person.** On six scans of real sites (36 pages) the items Jourilo left undecided went from 160 to 18:
+  - Contrast is also measured from the rendered pixels when the background is a pseudo-element, when text partly overlaps
+    another element or shares its element with an image, and after moving text out from under a sticky bar.
+  - A control whose visible text is only a symbol, or whose name holds its visible words, is settled.
+  - `conv/competing-ctas` no longer counts cookie answers, language, theme and menu controls, or two buttons to one place.
+  - `conv/unclear-value-proposition` reads the largest sentence of the first screen, not only the `h1`.
+  - `conv/pricing-period-unclear` accepts "no subscription", "one-time" and their like in eight languages.
+
 ## [1.6.0] - 2026-11-16
 
 A report redesign and a rebuilt README. No change to what Jourilo finds. Run data and `RUN_SCHEMA_VERSION` (1) are

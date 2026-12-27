@@ -78,6 +78,12 @@ export const RULE_TEXT_TR: Record<string, RuleTextTr> = {
     recommendation:
       'Kimlik bilgisi alanlarındaki yapıştırma engelini (onpaste işleyicileri, paste olayında preventDefault) kaldırın.',
   },
+  'jourilo/label-ignored': {
+    title: 'Ekran okuyucuların okumadığı bir etiket',
+    impact: 'Etiketin anlattığı şey, yazıldığı kişilere ulaşmaz.',
+    recommendation:
+      'Sözcükleri öğenin içine görsel olarak gizli metin olarak koyun ya da öğeye ad alabilen bir rol verin (ör. role="img").',
+  },
   'jourilo/page-language': {
     title: 'Sayfanın dili yanlış yazılmış',
     dynamic: ['recommendation'],

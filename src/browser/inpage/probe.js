@@ -268,6 +268,39 @@
     ),
   ).map((e) => e.getAttribute('role') || e.tagName.toLowerCase());
 
+  // What a visitor reads first is the largest sentence, whatever its tag.
+  let leadText = '';
+  let leadSize = 23;
+  for (const el of Array.from(document.body ? document.body.querySelectorAll('*') : []).slice(0, 3000)) {
+    if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top + sy >= vh || r.width < 40 || r.height < 16) continue;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    if (size <= leadSize || !isVisible(el)) continue;
+    const t = text(el);
+    if (t.split(' ').length < 3) continue;
+    leadSize = size;
+    leadText = t.slice(0, 200);
+  }
+
+  const COOKIE = /cookie|çerez|galletas|consent/iu;
+  const asideOf = (el, name) => {
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky' && !/dialog/.test(e.getAttribute('role') || ''))
+        continue;
+      const t = text(e);
+      if (t.length < 1500 && COOKIE.test(t)) return 'consent';
+    }
+    if (
+      ['aria-pressed', 'aria-expanded', 'aria-haspopup', 'hreflang'].some((a) => el.hasAttribute(a)) ||
+      el.closest('[role="radiogroup"],[role="menu"],[role="listbox"]') ||
+      lex('toggle-ui', 'theme|language').test(name)
+    )
+      return 'setting';
+    return null;
+  };
+
   const ctas = [];
   for (const el of interactive) {
     if (!/^(A|BUTTON|INPUT)$/.test(el.tagName) && el.getAttribute('role') !== 'button') continue;
@@ -284,7 +317,9 @@
     if (emphasis === 'link' && el.tagName === 'A') continue;
     const name = nameOf(el);
     if (!name) continue;
+    const aside = asideOf(el, name);
     ctas.push({
+      ...(aside ? { aside } : {}),
       text: name.slice(0, 80),
       selector: selectorOf(el),
       href: el.getAttribute('href'),
@@ -635,6 +670,7 @@
       lang: document.documentElement.getAttribute('lang'),
       h1: headings.filter((h) => h.level === 1).map((h) => h.text),
       headings,
+      leadText,
       landmarks: Array.from(new Set(landmarks)),
       ctas,
       toggles,

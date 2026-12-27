@@ -24,6 +24,24 @@
       "path": "/covered",
       "kind": "needs-review",
       "why": "text under a sibling overlay cannot be sampled, so it stays a manual-review item (fallback)"
+    },
+    {
+      "rule": "jourilo/contrast-over-image",
+      "path": "/settled",
+      "kind": "defect",
+      "evidenceExactly": [
+        "bad-pseudo"
+      ],
+      "why": "light text over a light ::before, decided from pixels"
+    },
+    {
+      "rule": "jourilo/label-ignored",
+      "path": "/settled",
+      "kind": "defect",
+      "evidenceExactly": [
+        "age"
+      ],
+      "why": "'2 years and older' on a span is not read; the label of 'indoor use' adds nothing"
     }
   ],
   "mustNotFind": [
@@ -51,6 +69,21 @@
       "rule": "jourilo/contrast-over-image",
       "path": "/covered",
       "why": "an unsampled node is never decided as a defect"
+    },
+    {
+      "rule": "axe-review/color-contrast",
+      "path": "/settled",
+      "why": "both pseudo-element backgrounds are decided"
+    },
+    {
+      "rule": "axe-review/aria-prohibited-attr",
+      "path": "/settled",
+      "why": "decided"
+    },
+    {
+      "rule": "axe-review/label-content-name-mismatch",
+      "path": "/settled",
+      "why": "a sun is a symbol; nobody says it"
     }
   ],
   "maxDefects": {

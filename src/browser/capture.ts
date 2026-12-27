@@ -14,6 +14,7 @@ import { excerpt, redactText, redactUrl, redactUrlsIn } from '../core/redact.js'
 import type { PageInventory, Rect, Viewport } from '../core/types.js';
 import { type BlockedRequest, installRequestGuard } from '../journeys/request-guard.js';
 import { CONTRAST_BUDGET_MS, type ContrastSample, sampleNodes } from './contrast-sample.js';
+import { decideNames } from './decide-names.js';
 import PROBE_SOURCE from './inpage/probe.js?raw';
 import { type KeyboardWalk, keyboardWalk } from './keyboard.js';
 import { asJourilo, inpageSource, isOwnConsoleMessage, isOwnException } from './own-activity.js';
@@ -136,7 +137,13 @@ export interface PageObservation {
   vitalsSpread?: Record<string, [number, number]>;
   vitalsRuns?: number;
   probe: ProbeResult | null;
-  axe: { violations: AxeIssue[]; incomplete: AxeIssue[]; version: string } | null;
+  axe: {
+    violations: AxeIssue[];
+    incomplete: AxeIssue[];
+    version: string;
+    /** Elements whose aria-label says more than their text, on a role that may not have one. */
+    ignoredLabels?: AxeNode[];
+  } | null;
   keyboard: KeyboardWalk | null;
   widgets?: WidgetCheck | null;
   /** Requests the read-only guard aborted while keys were pressed and widgets operated. */
@@ -653,6 +660,8 @@ export async function capturePage(
     // Sampling scrolls to nodes, which can start lazy loading, so it runs after the screenshots, which show the page
     // as it was captured, and before the keyboard and widget checks.
     if (obs.axe) {
+      obs.axe.ignoredLabels = await decideNames(page, obs.axe.incomplete);
+      obs.axe.incomplete = obs.axe.incomplete.filter((i) => i.nodes.length > 0);
       const nodes = obs.axe.incomplete.filter((i) => i.id === 'color-contrast').flatMap((i) => i.nodes);
       const { overBudget } = await sampleNodes(page, nodes).catch(() => ({ overBudget: 0 }));
       if (overBudget)

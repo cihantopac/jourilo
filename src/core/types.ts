@@ -168,6 +168,8 @@ export interface PageInventory {
   lang: string | null;
   h1: string[];
   headings: { level: number; text: string }[];
+  /** The largest sentence of the first screen, heading or not. */
+  leadText?: string;
   landmarks: string[];
   ctas: CtaInfo[];
   /** Collapsed disclosures and unpressed toggle buttons (at most 10 per page). */
@@ -198,6 +200,8 @@ export interface CtaInfo {
   aboveFold: boolean;
   /** "primary" when it is visually emphasized (filled background contrasting with the page). */
   emphasis: 'primary' | 'secondary' | 'link';
+  /** Not a step towards the goal: an answer to a cookie notice, or a language, theme or menu control. */
+  aside?: 'consent' | 'setting';
 }
 
 export interface FormInfo {

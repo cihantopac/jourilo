@@ -257,9 +257,9 @@ var init_workspace = __esm({
   }
 });
 
-// node_modules/axe-core/axe.js
+// ../../../../../../../Users/cihan/Developer/jourilo/node_modules/axe-core/axe.js
 var require_axe = __commonJS({
-  "node_modules/axe-core/axe.js"(exports, module) {
+  "../../../../../../../Users/cihan/Developer/jourilo/node_modules/axe-core/axe.js"(exports, module) {
     (function axeFunction(window2) {
       var global = window2;
       var document2 = window2.document;
@@ -31029,14 +31029,14 @@ var require_axe = __commonJS({
           if (!WORD_SEGMENTER) {
             return text.split(/\s+/).filter(Boolean);
           }
-          var words2 = [];
+          var words3 = [];
           var _iterator30 = _createForOfIteratorHelper(WORD_SEGMENTER.segment(text)), _step30;
           try {
             for (_iterator30.s(); !(_step30 = _iterator30.n()).done; ) {
               var segment = _step30.value.segment;
               var trimmed = segment.trim();
               if (trimmed) {
-                words2.push(trimmed);
+                words3.push(trimmed);
               }
             }
           } catch (err2) {
@@ -31044,7 +31044,7 @@ var require_axe = __commonJS({
           } finally {
             _iterator30.f();
           }
-          return words2;
+          return words3;
         }
         function isContiguousSubsequence(haystack, needle) {
           var _loop9 = function _loop92(_i362) {
@@ -40174,7 +40174,7 @@ var CONTROLS = {
   es: "leer m\xE1s ver cerrar abrir buscar enviar siguiente iniciar sesi\xF3n",
   fr: "lire plus voir fermer ouvrir rechercher envoyer suivant connexion savoir"
 };
-var set = (words2) => new Set((words2 ?? "").split(" ").filter(Boolean));
+var set = (words3) => new Set((words3 ?? "").split(" ").filter(Boolean));
 var LEXICON = Object.fromEntries(
   Object.keys(WORDS).map((l) => [
     l,
@@ -40192,8 +40192,8 @@ function detectLanguage(text) {
   const lower = [...new Set(tokens.map((t) => t.toLocaleLowerCase("en")))];
   const nameLike = tokens.length < 6 && tokens.filter((t) => t.length > 3).every((t) => new RegExp("^\\p{Lu}", "u").test(t));
   const scores = Object.keys(LEXICON).map((language) => {
-    const { words: words2, controls } = LEXICON[language];
-    const known = lower.filter((t) => words2.has(t) || controls.has(t));
+    const { words: words3, controls } = LEXICON[language];
+    const known = lower.filter((t) => words3.has(t) || controls.has(t));
     const letters = tokens.filter((t) => LETTERS[language]?.test(t) && !new RegExp("^\\p{Lu}", "u").test(t)).length;
     const label = known.length === lower.length && lower.some((t) => controls.has(t));
     return { language, score: nameLike && !label ? 0 : known.length + 2 * letters };
@@ -40201,7 +40201,10 @@ function detectLanguage(text) {
   scores.sort((a, b) => b.score - a.score);
   const [best, second] = scores;
   if (best.score < 2 || best.score < second.score * 1.5 || best.score - second.score < 2) return null;
-  return { language: best.language, sure: tokens.length >= 8 && best.score >= 4 };
+  return {
+    language: best.language,
+    sure: tokens.length >= 8 && best.score >= 4 || tokens.length >= 5 && best.score >= 6
+  };
 }
 function checkLanguages(texts) {
   let decided = 0;
@@ -40871,7 +40874,32 @@ var LEX = {
     "/ ?(maand|jaar)",
     "per (maand|jaar|gebruiker)",
     "maandelijks",
-    "jaarlijks"
+    "jaarlijks",
+    // Sold once or by use: the page says that there is no period.
+    "no subscriptions?",
+    "without a subscription",
+    "one[- ]?(time|off)",
+    "pay once",
+    "lifetime",
+    "per (use|credit)",
+    "abonelik yok",
+    "aboneliksiz",
+    "tek seferlik",
+    "bir kez \xF6de",
+    "\xF6m\xFCr boyu",
+    "kredi ba\u015F\u0131na",
+    "kein abo(nnement)?",
+    "einmalig",
+    "sin suscripci\xF3n",
+    "pago \xFAnico",
+    "sans abonnement",
+    "paiement unique",
+    "senza abbonamento",
+    "una tantum",
+    "sem assinatura",
+    "pagamento \xFAnico",
+    "geen abonnement",
+    "eenmalig"
   ],
   freeTrial: [
     "free trial",
@@ -41863,9 +41891,9 @@ function checkRequest(r, policy) {
       kind: "off-origin",
       reason: `Navigation to ${u.origin} leaves the target origin ${policy.origin}; Jourilo does not act on other sites (allow it with --allow-origin ${u.origin}).`
     };
-  const words2 = signalWords(`${u.pathname} ${u.search}`);
+  const words3 = signalWords(`${u.pathname} ${u.search}`);
   const mutating = !SAFE_METHODS.has(method);
-  const risky = method === "DELETE" || r.isNavigation && !mutating && DESTRUCTIVE_WORDS.test(words2) ? "destructive" : mutating && DESTRUCTIVE_WORDS.test(words2) ? "destructive" : mutating && FINANCIAL_WORDS.test(words2) ? "financial" : null;
+  const risky = method === "DELETE" || r.isNavigation && !mutating && DESTRUCTIVE_WORDS.test(words3) ? "destructive" : mutating && DESTRUCTIVE_WORDS.test(words3) ? "destructive" : mutating && FINANCIAL_WORDS.test(words3) ? "financial" : null;
   const what = `${method} ${u.pathname}`;
   if (risky && (policy.mode === "read-only" || !safeHost || !policy.allowDestructive))
     return {
@@ -42185,7 +42213,15 @@ function isOwnException(err) {
 }
 
 // src/browser/contrast-sample.ts
-var SAMPLED_REASONS = /* @__PURE__ */ new Set(["bgImage", "bgGradient", "bgOverlap"]);
+var SAMPLED_REASONS = /* @__PURE__ */ new Set([
+  "bgImage",
+  "bgGradient",
+  "bgOverlap",
+  "imgNode",
+  "pseudoContent",
+  "elmPartiallyObscured",
+  "elmPartiallyObscuring"
+]);
 var CONTRAST_SAMPLE_CAP = 30;
 var CONTRAST_BUDGET_MS = 15e3;
 var MAX_DEVICE_PIXELS = 4e6;
@@ -42321,9 +42357,12 @@ async function sampleContrast(page, target) {
       return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
     }).catch(() => false);
     if (!inView) await locator.scrollIntoViewIfNeeded({ timeout: 2e3 });
-    const style = await page.evaluate(
-      `(${String(readNodeStyle)})(${JSON.stringify(target)})`
-    );
+    const read3 = () => page.evaluate(`(${String(readNodeStyle)})(${JSON.stringify(target)})`);
+    let style = await read3();
+    if (!style) {
+      await locator.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      style = await read3();
+    }
     if (!style || style.width < 1 || style.height < 1) return null;
     if (style.width * style.height * style.dpr * style.dpr > MAX_DEVICE_PIXELS) return null;
     const png = await asJourilo(
@@ -42377,6 +42416,44 @@ async function sampleNodes(page, nodes, opts = {}) {
     if (s) n.contrast = s;
   }
   return { sampled, overBudget };
+}
+
+// src/browser/decide-names.ts
+var words = (s) => s.normalize("NFC").toLocaleLowerCase("en").match(/[\p{L}\p{N}]+/gu) ?? [];
+function nameHoldsText(visible, name) {
+  const seen = words(visible);
+  return seen.length === 0 || ` ${words(name).join(" ")} `.includes(` ${seen.join(" ")} `);
+}
+function labelAddsWords(visible, name) {
+  const seen = new Set(words(visible));
+  return words(name).some((w) => !seen.has(w));
+}
+var readNames = (targets) => targets.map((target) => {
+  if (target.includes(">>>")) return null;
+  try {
+    const el = document.querySelector(target);
+    const name = el?.getAttribute("aria-label")?.trim();
+    if (!el || !name) return null;
+    return { visible: el.innerText ?? "", name };
+  } catch {
+    return null;
+  }
+});
+async function decideNames(page, incomplete) {
+  const ignored = [];
+  for (const issue of incomplete) {
+    const mismatch = issue.id === "label-content-name-mismatch";
+    if (!mismatch && issue.id !== "aria-prohibited-attr") continue;
+    const names = await page.evaluate(`(${String(readNames)})(${JSON.stringify(issue.nodes.map((n) => n.target))})`).catch(() => []);
+    issue.nodes = issue.nodes.filter((node, i) => {
+      const n = names[i];
+      if (!n) return true;
+      if (mismatch) return !nameHoldsText(n.visible, n.name);
+      if (labelAddsWords(n.visible, n.name)) ignored.push(node);
+      return false;
+    });
+  }
+  return ignored;
 }
 
 // raw:src/browser/inpage/probe.js
@@ -42650,6 +42727,39 @@ var probe_default = `// Runs inside the audited page. Plain JavaScript (no impor
     ),
   ).map((e) => e.getAttribute('role') || e.tagName.toLowerCase());
 
+  // What a visitor reads first is the largest sentence, whatever its tag.
+  let leadText = '';
+  let leadSize = 23;
+  for (const el of Array.from(document.body ? document.body.querySelectorAll('*') : []).slice(0, 3000)) {
+    if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
+    const r = el.getBoundingClientRect();
+    if (r.top + sy >= vh || r.width < 40 || r.height < 16) continue;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    if (size <= leadSize || !isVisible(el)) continue;
+    const t = text(el);
+    if (t.split(' ').length < 3) continue;
+    leadSize = size;
+    leadText = t.slice(0, 200);
+  }
+
+  const COOKIE = /cookie|\xE7erez|galletas|consent/iu;
+  const asideOf = (el, name) => {
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky' && !/dialog/.test(e.getAttribute('role') || ''))
+        continue;
+      const t = text(e);
+      if (t.length < 1500 && COOKIE.test(t)) return 'consent';
+    }
+    if (
+      ['aria-pressed', 'aria-expanded', 'aria-haspopup', 'hreflang'].some((a) => el.hasAttribute(a)) ||
+      el.closest('[role="radiogroup"],[role="menu"],[role="listbox"]') ||
+      lex('toggle-ui', 'theme|language').test(name)
+    )
+      return 'setting';
+    return null;
+  };
+
   const ctas = [];
   for (const el of interactive) {
     if (!/^(A|BUTTON|INPUT)$/.test(el.tagName) && el.getAttribute('role') !== 'button') continue;
@@ -42666,7 +42776,9 @@ var probe_default = `// Runs inside the audited page. Plain JavaScript (no impor
     if (emphasis === 'link' && el.tagName === 'A') continue;
     const name = nameOf(el);
     if (!name) continue;
+    const aside = asideOf(el, name);
     ctas.push({
+      ...(aside ? { aside } : {}),
       text: name.slice(0, 80),
       selector: selectorOf(el),
       href: el.getAttribute('href'),
@@ -43017,6 +43129,7 @@ var probe_default = `// Runs inside the audited page. Plain JavaScript (no impor
       lang: document.documentElement.getAttribute('lang'),
       h1: headings.filter((h) => h.level === 1).map((h) => h.text),
       headings,
+      leadText,
       landmarks: Array.from(new Set(landmarks)),
       ctas,
       toggles,
@@ -44508,6 +44621,8 @@ async function capturePage(ctx, url, vp, opts) {
       }
     }
     if (obs.axe) {
+      obs.axe.ignoredLabels = await decideNames(page, obs.axe.incomplete);
+      obs.axe.incomplete = obs.axe.incomplete.filter((i) => i.nodes.length > 0);
       const nodes = obs.axe.incomplete.filter((i) => i.id === "color-contrast").flatMap((i) => i.nodes);
       const { overBudget } = await sampleNodes(page, nodes).catch(() => ({ overBudget: 0 }));
       if (overBudget)
@@ -44868,7 +44983,10 @@ function conversionFindings(obs) {
         )
       );
     }
-    const distinct = [...new Set(primaryAbove.map((c) => c.text.toLowerCase()))];
+    const actions = primaryAbove.filter((c) => !c.aside);
+    const distinct = [
+      ...new Map(actions.map((c) => [c.href ?? c.text.toLowerCase(), c.text.toLowerCase()])).values()
+    ];
     if (distinct.length > 3) {
       out.push(
         hypothesis(
@@ -44878,7 +44996,7 @@ function conversionFindings(obs) {
           `${distinct.length} different emphasized actions are visible before scrolling: ${distinct.slice(0, 6).join(", ")}.`,
           "Test one primary action with the others visually demoted to secondary.",
           "primary CTA click-through and downstream signup completion",
-          primaryAbove.map((c) => ({
+          actions.map((c) => ({
             type: "element",
             selector: c.selector,
             rect: c.rect,
@@ -44889,7 +45007,8 @@ function conversionFindings(obs) {
       );
     }
     const h1 = inv.h1[0];
-    if (!h1 || GENERIC_H1.test(h1) || h1.split(/\s+/).length < 2) {
+    const says = (s, words3) => !!s && !GENERIC_H1.test(s) && s.split(/\s+/).length >= words3;
+    if (!says(h1, 2) && !says(inv.leadText, 3)) {
       out.push(
         hypothesis(
           obs,
@@ -46825,6 +46944,45 @@ function axeFindings(obs) {
         reproduction: [
           `Open ${obs.url} at the ${vp} viewport.`,
           `Run axe-core ${obs.axe.version} (rule "${issue.id}") or inspect: ${issue.nodes.slice(0, 3).map((n) => `\`${n.target}\``).join(", ")}.`
+        ]
+      })
+    );
+  }
+  const ignored = obs.axe.ignoredLabels ?? [];
+  if (ignored.length) {
+    out.push(
+      makeFinding({
+        ruleId: "jourilo/label-ignored",
+        title: "A label that screen readers do not read",
+        category: "accessibility",
+        kind: "defect",
+        severity: "minor",
+        confidence: "medium",
+        provenance: "measured",
+        url: obs.url,
+        viewport: vp,
+        description: `${ignored.length} element(s) without a role, such as a <span>, carry an aria-label that says more than their text. ARIA does not allow a name there, so most screen readers read the text only.`,
+        impact: "What the label explains does not reach the people it was written for.",
+        recommendation: 'Put the words into the element as visually hidden text, or give the element a role that takes a name (e.g. role="img").',
+        standards: [
+          {
+            standard: "WAI-ARIA 1.2",
+            id: "namefromprohibited",
+            title: "Roles which cannot be named",
+            url: "https://www.w3.org/TR/wai-aria-1.2/#namefromprohibited"
+          }
+        ],
+        evidence: ignored.slice(0, 10).map((n) => ({
+          type: "element",
+          selector: n.target,
+          snippet: n.html,
+          ...n.rect ? { rect: n.rect } : {},
+          ...obs.screenshot ? { file: obs.screenshot } : {}
+        })),
+        occurrences: ignored.length,
+        reproduction: [
+          `Open ${obs.url} at the ${vp} viewport.`,
+          `Read \`${ignored[0].target}\` with a screen reader and compare it with its aria-label.`
         ]
       })
     );
@@ -51104,6 +51262,11 @@ var RULE_TEXT_TR = {
     impact: "Parola y\xF6neticisi kullananlar ve parolay\u0131 ezberleyip yeniden yazamayan, bili\u015Fsel veya motor engeli olan ki\u015Filer giri\u015F yapamaz.",
     recommendation: "Kimlik bilgisi alanlar\u0131ndaki yap\u0131\u015Ft\u0131rma engelini (onpaste i\u015Fleyicileri, paste olay\u0131nda preventDefault) kald\u0131r\u0131n."
   },
+  "jourilo/label-ignored": {
+    title: "Ekran okuyucular\u0131n okumad\u0131\u011F\u0131 bir etiket",
+    impact: "Etiketin anlatt\u0131\u011F\u0131 \u015Fey, yaz\u0131ld\u0131\u011F\u0131 ki\u015Filere ula\u015Fmaz.",
+    recommendation: 'S\xF6zc\xFCkleri \xF6\u011Fenin i\xE7ine g\xF6rsel olarak gizli metin olarak koyun ya da \xF6\u011Feye ad alabilen bir rol verin (\xF6r. role="img").'
+  },
   "jourilo/page-language": {
     title: "Sayfan\u0131n dili yanl\u0131\u015F yaz\u0131lm\u0131\u015F",
     dynamic: ["recommendation"],
@@ -51616,7 +51779,7 @@ function evidenceVisual(run, f, base2) {
   return src === "#" ? "" : `<img class="shot" loading="lazy" ${attrs({ alt: "fd.shot" })} src="${src}">`;
 }
 var PX_KEY = /(width|height|right|left|top|bottom|viewport|fontsize)$/i;
-var words = (k) => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
+var words2 = (k) => k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
 var statNum = (n) => Number.isInteger(n) ? String(n) : String(+n.toFixed(2));
 function statsHtml(f) {
   const d = f.evidence.find((e) => e.data && Object.keys(e.data).length)?.data;
@@ -51628,7 +51791,7 @@ function statsHtml(f) {
     if (tiles.length >= 3) break;
     if (k === "value" && tiles.length && typeof d.name === "string") continue;
     if (typeof v !== "number" || !Number.isFinite(v)) continue;
-    tiles.push([words(k), `${statNum(v)}${PX_KEY.test(k) ? " px" : ""}`]);
+    tiles.push([words2(k), `${statNum(v)}${PX_KEY.test(k) ? " px" : ""}`]);
   }
   if (!tiles.length) return "";
   return `<ul class="stats" lang="en">${tiles.map(([l, v]) => `<li><span class="v">${esc(v)}</span><span class="l">${esc(l)}</span></li>`).join("")}</ul>`;
@@ -52375,8 +52538,8 @@ var TOGGLE_UI = lexicon("toggle-ui");
 var SWITCH_VERB = /^(switch|toggle|change|set|use|select|choose|schakel|wissel|wechsel|cambiar?|changer|passer|mude|alterar)\b/i;
 var isUiSwitch = (c) => {
   if (c.href || !TOGGLE_UI.test(c.text)) return false;
-  const words2 = c.text.trim().split(/\s+/).length;
-  return words2 <= 2 || words2 <= 6 && SWITCH_VERB.test(c.text.trim());
+  const words3 = c.text.trim().split(/\s+/).length;
+  return words3 <= 2 || words3 <= 6 && SWITCH_VERB.test(c.text.trim());
 };
 var DESTRUCTIVE2 = lexicon("destructive");
 function toggleJourney(page, toggle) {
@@ -56740,6 +56903,14 @@ var RULES2 = [
     "serious",
     "Pasting into password or code fields is blocked",
     ["WCAG 2.2 3.3.8"]
+  ),
+  rule(
+    "jourilo/label-ignored",
+    "accessibility",
+    "defect",
+    "minor",
+    "A label that screen readers do not read",
+    ["WAI-ARIA 1.2 namefromprohibited"]
   ),
   rule(
     "jourilo/page-language",
