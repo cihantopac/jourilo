@@ -170,6 +170,6 @@ export const MANUAL_REVIEW: string[] = [
   '1.4.1 Use of colour and 1.4.11 Non-text contrast (where not measured): is colour the only cue anywhere?',
   '2.4.4 / 2.4.6 Link purpose, headings and labels: are they descriptive in context?',
   '2.5.7 Dragging movements: does every drag have a single-pointer alternative?',
-  '3.1.2 Language of parts, 3.2.6 Consistent help, 3.3.7 Redundant entry, 3.3.8 Accessible authentication (beyond paste blocking).',
+  '3.1.2 Language of parts (only sentences and labels in eight languages are checked), 3.2.6 Consistent help, 3.3.7 Redundant entry, 3.3.8 Accessible authentication (beyond paste blocking).',
   '4.1.3 Status messages and the overall experience with a screen reader and with voice control.',
 ];

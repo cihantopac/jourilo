@@ -1,0 +1,15 @@
+{
+  "description": "Text in another language than lang says (WCAG 3.1.1, 3.1.2): leftovers, short labels, and what must stay quiet.",
+  "mustFind": [
+    { "rule": "jourilo/text-language", "path": "/", "kind": "defect", "evidenceExactly": ["#leftover"], "why": "a Turkish sentence on an English page" },
+    { "rule": "jourilo/text-language-review", "path": "/", "kind": "needs-review", "evidenceExactly": ["#start"], "why": "'(yeni sekmede açılır)' hidden in an English link" },
+    { "rule": "jourilo/text-language-review", "path": "/mixed", "kind": "needs-review", "evidenceExactly": ["#more"], "why": "'Read more' on a Turkish page" },
+    { "rule": "jourilo/page-language", "path": "/wrong", "kind": "defect", "why": "Turkish page with lang=en" }
+  ],
+  "mustNotFind": [
+    { "rule": "jourilo/text-language", "path": "/names", "why": "names, quotes, declared parts, language links" },
+    { "rule": "jourilo/text-language-review", "path": "/names", "why": "names, quotes, declared parts, language links" },
+    { "rule": "jourilo/page-language", "path": "/", "why": "one leftover does not change the language of the page" },
+    { "rule": "jourilo/text-language", "path": "/wrong", "why": "the page is the problem, not each sentence" }
+  ]
+}

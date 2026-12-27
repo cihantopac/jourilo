@@ -78,6 +78,26 @@ export const RULE_TEXT_TR: Record<string, RuleTextTr> = {
     recommendation:
       'Kimlik bilgisi alanlarındaki yapıştırma engelini (onpaste işleyicileri, paste olayında preventDefault) kaldırın.',
   },
+  'jourilo/page-language': {
+    title: 'Sayfanın dili yanlış yazılmış',
+    dynamic: ['recommendation'],
+    impact: 'Ekran okuyucular bütün sayfayı yanlış sesle okur, tarayıcılar da yanlış çeviri önerir.',
+    recommendation: '<html> öğesindeki lang değerini sayfanın gerçek diline çevirin.',
+  },
+  'jourilo/text-language': {
+    title: 'Sayfanın dilinden farklı dilde metin',
+    impact:
+      'Ziyaretçiler anlamayabilecekleri bir cümleyle karşılaşır; ekran okuyucular da onu yanlış telaffuzla okur.',
+    recommendation:
+      'Metni çevirin. Bilerek başka dildeyse o dili öğenin üzerine yazın (ör. <span lang="en">).',
+  },
+  'jourilo/text-language-review': {
+    title: 'Elle incelenmeli: kısa bir metin sayfanın dilinden farklı görünüyor',
+    impact:
+      'Ziyaretçiler anlamayabilecekleri bir cümleyle karşılaşır; ekran okuyucular da onu yanlış telaffuzla okur.',
+    recommendation:
+      'Metni çevirin. Bilerek başka dildeyse o dili öğenin üzerine yazın (ör. <span lang="en">).',
+  },
   'jourilo/input-purpose': {
     dynamic: ['recommendation'],
     title: 'Kişisel veri alanlarında autocomplete yok',

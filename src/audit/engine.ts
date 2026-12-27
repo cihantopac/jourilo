@@ -63,6 +63,7 @@ import { collapseVolatileFindings, mergeFindings } from './finding.js';
 import {
   axeFindings,
   keyboardFindings,
+  languageFindings,
   measuredA11yFindings,
   structureFindings,
   widgetFindings,
@@ -75,6 +76,7 @@ export type Rule = (obs: PageObservation) => Finding[];
 export const PAGE_RULES: Record<string, Rule> = {
   axe: axeFindings,
   keyboard: keyboardFindings,
+  language: languageFindings,
   widgets: widgetFindings,
   structure: structureFindings,
   measuredA11y: measuredA11yFindings,

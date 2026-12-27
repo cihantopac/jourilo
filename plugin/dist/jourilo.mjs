@@ -1478,7 +1478,7 @@ var require_axe = __commonJS({
                 get: function get2() {
                   return obj._getter(index);
                 },
-                set: function set2(v) {
+                set: function set3(v) {
                   obj._setter(index, v);
                 },
                 enumerable: true,
@@ -3010,11 +3010,11 @@ var require_axe = __commonJS({
           var OBJECT_ALREADY_INITIALIZED = "Object already initialized";
           var TypeError2 = globalThis2.TypeError;
           var WeakMap2 = globalThis2.WeakMap;
-          var set2;
+          var set22;
           var get2;
           var has;
           var enforce = function enforce2(it) {
-            return has(it) ? get2(it) : set2(it, {});
+            return has(it) ? get2(it) : set22(it, {});
           };
           var getterFor = function getterFor2(TYPE) {
             return function(it) {
@@ -3030,7 +3030,7 @@ var require_axe = __commonJS({
             store.get = store.get;
             store.has = store.has;
             store.set = store.set;
-            set2 = function set22(it, metadata) {
+            set22 = function set23(it, metadata) {
               if (store.has(it)) {
                 throw new TypeError2(OBJECT_ALREADY_INITIALIZED);
               }
@@ -3047,7 +3047,7 @@ var require_axe = __commonJS({
           } else {
             STATE2 = sharedKey("state");
             hiddenKeys[STATE2] = true;
-            set2 = function set22(it, metadata) {
+            set22 = function set23(it, metadata) {
               if (hasOwn2(it, STATE2)) {
                 throw new TypeError2(OBJECT_ALREADY_INITIALIZED);
               }
@@ -3065,7 +3065,7 @@ var require_axe = __commonJS({
           var store;
           var STATE2;
           module2.exports = {
-            set: set2,
+            set: set22,
             get: get2,
             has,
             enforce,
@@ -5436,11 +5436,11 @@ var require_axe = __commonJS({
             };
             return !options ? desc : assign(normalizeOpts(options), desc);
           };
-          d2.gs = function(dscr, get2, set2) {
+          d2.gs = function(dscr, get2, set22) {
             var c4, e, options, desc;
             if (typeof dscr !== "string") {
-              options = set2;
-              set2 = get2;
+              options = set22;
+              set22 = get2;
               get2 = dscr;
               dscr = null;
             } else {
@@ -5450,12 +5450,12 @@ var require_axe = __commonJS({
               get2 = void 0;
             } else if (!isPlainFunction(get2)) {
               options = get2;
-              get2 = set2 = void 0;
-            } else if (!isValue(set2)) {
-              set2 = void 0;
-            } else if (!isPlainFunction(set2)) {
-              options = set2;
-              set2 = void 0;
+              get2 = set22 = void 0;
+            } else if (!isValue(set22)) {
+              set22 = void 0;
+            } else if (!isPlainFunction(set22)) {
+              options = set22;
+              set22 = void 0;
             }
             if (isValue(dscr)) {
               c4 = contains3.call(dscr, "c");
@@ -5466,7 +5466,7 @@ var require_axe = __commonJS({
             }
             desc = {
               get: get2,
-              set: set2,
+              set: set22,
               configurable: c4,
               enumerable: e
             };
@@ -6097,7 +6097,7 @@ var require_axe = __commonJS({
           var _on = ee.on;
           var emit = ee.emit;
           module2.exports = function(original, length, options) {
-            var cache2 = create(null), conf, memLength, get2, set2, del, _clear, extDel, extGet, extHas, normalizer, getListeners, setListeners, deleteListeners, memoized, resolve11;
+            var cache2 = create(null), conf, memLength, get2, set22, del, _clear, extDel, extGet, extHas, normalizer, getListeners, setListeners, deleteListeners, memoized, resolve11;
             if (length !== false) {
               memLength = length;
             } else if (isNaN(original.length)) {
@@ -6108,7 +6108,7 @@ var require_axe = __commonJS({
             if (options.normalizer) {
               normalizer = resolveNormalize(options.normalizer);
               get2 = normalizer.get;
-              set2 = normalizer.set;
+              set22 = normalizer.set;
               del = normalizer["delete"];
               _clear = normalizer.clear;
             }
@@ -6140,7 +6140,7 @@ var require_axe = __commonJS({
                   if (id2 !== null) {
                     throw customError("Circular invocation", "CIRCULAR_INVOCATION");
                   }
-                  id2 = set2(args);
+                  id2 = set22(args);
                 } else if (hasOwnProperty.call(cache2, id2)) {
                   throw customError("Circular invocation", "CIRCULAR_INVOCATION");
                 }
@@ -6445,28 +6445,28 @@ var require_axe = __commonJS({
             var lastId = 0, map = [], cache2 = create(null);
             return {
               get: function get2(args) {
-                var index = 0, set2 = map, i2, length = args.length;
+                var index = 0, set22 = map, i2, length = args.length;
                 if (length === 0) {
-                  return set2[length] || null;
+                  return set22[length] || null;
                 }
-                if (set2 = set2[length]) {
+                if (set22 = set22[length]) {
                   while (index < length - 1) {
-                    i2 = indexOf.call(set2[0], args[index]);
+                    i2 = indexOf.call(set22[0], args[index]);
                     if (i2 === -1) {
                       return null;
                     }
-                    set2 = set2[1][i2];
+                    set22 = set22[1][i2];
                     ++index;
                   }
-                  i2 = indexOf.call(set2[0], args[index]);
+                  i2 = indexOf.call(set22[0], args[index]);
                   if (i2 === -1) {
                     return null;
                   }
-                  return set2[1][i2] || null;
+                  return set22[1][i2] || null;
                 }
                 return null;
               },
-              set: function set2(args) {
+              set: function set3(args) {
                 var index = 0, set22 = map, i2, length = args.length;
                 if (length === 0) {
                   set22[length] = ++lastId;
@@ -6494,31 +6494,31 @@ var require_axe = __commonJS({
                 return lastId;
               },
               delete: function _delete(id2) {
-                var index = 0, set2 = map, i2, args = cache2[id2], length = args.length, path2 = [];
+                var index = 0, set22 = map, i2, args = cache2[id2], length = args.length, path2 = [];
                 if (length === 0) {
-                  delete set2[length];
-                } else if (set2 = set2[length]) {
+                  delete set22[length];
+                } else if (set22 = set22[length]) {
                   while (index < length - 1) {
-                    i2 = indexOf.call(set2[0], args[index]);
+                    i2 = indexOf.call(set22[0], args[index]);
                     if (i2 === -1) {
                       return;
                     }
-                    path2.push(set2, i2);
-                    set2 = set2[1][i2];
+                    path2.push(set22, i2);
+                    set22 = set22[1][i2];
                     ++index;
                   }
-                  i2 = indexOf.call(set2[0], args[index]);
+                  i2 = indexOf.call(set22[0], args[index]);
                   if (i2 === -1) {
                     return;
                   }
-                  id2 = set2[1][i2];
-                  set2[0].splice(i2, 1);
-                  set2[1].splice(i2, 1);
-                  while (!set2[0].length && path2.length) {
+                  id2 = set22[1][i2];
+                  set22[0].splice(i2, 1);
+                  set22[1].splice(i2, 1);
+                  while (!set22[0].length && path2.length) {
                     i2 = path2.pop();
-                    set2 = path2.pop();
-                    set2[0].splice(i2, 1);
-                    set2[1].splice(i2, 1);
+                    set22 = path2.pop();
+                    set22[0].splice(i2, 1);
+                    set22[1].splice(i2, 1);
                   }
                 }
                 delete cache2[id2];
@@ -6540,7 +6540,7 @@ var require_axe = __commonJS({
                 var index = indexOf.call(argsMap, args[0]);
                 return index === -1 ? null : cache2[index];
               },
-              set: function set2(args) {
+              set: function set3(args) {
                 argsMap.push(args[0]);
                 cache2.push(++lastId);
                 return lastId;
@@ -6567,22 +6567,22 @@ var require_axe = __commonJS({
             var lastId = 0, map = [[], []], cache2 = create(null);
             return {
               get: function get2(args) {
-                var index = 0, set2 = map, i2;
+                var index = 0, set22 = map, i2;
                 while (index < length - 1) {
-                  i2 = indexOf.call(set2[0], args[index]);
+                  i2 = indexOf.call(set22[0], args[index]);
                   if (i2 === -1) {
                     return null;
                   }
-                  set2 = set2[1][i2];
+                  set22 = set22[1][i2];
                   ++index;
                 }
-                i2 = indexOf.call(set2[0], args[index]);
+                i2 = indexOf.call(set22[0], args[index]);
                 if (i2 === -1) {
                   return null;
                 }
-                return set2[1][i2] || null;
+                return set22[1][i2] || null;
               },
-              set: function set2(args) {
+              set: function set3(args) {
                 var index = 0, set22 = map, i2;
                 while (index < length - 1) {
                   i2 = indexOf.call(set22[0], args[index]);
@@ -6602,28 +6602,28 @@ var require_axe = __commonJS({
                 return lastId;
               },
               delete: function _delete(id2) {
-                var index = 0, set2 = map, i2, path2 = [], args = cache2[id2];
+                var index = 0, set22 = map, i2, path2 = [], args = cache2[id2];
                 while (index < length - 1) {
-                  i2 = indexOf.call(set2[0], args[index]);
+                  i2 = indexOf.call(set22[0], args[index]);
                   if (i2 === -1) {
                     return;
                   }
-                  path2.push(set2, i2);
-                  set2 = set2[1][i2];
+                  path2.push(set22, i2);
+                  set22 = set22[1][i2];
                   ++index;
                 }
-                i2 = indexOf.call(set2[0], args[index]);
+                i2 = indexOf.call(set22[0], args[index]);
                 if (i2 === -1) {
                   return;
                 }
-                id2 = set2[1][i2];
-                set2[0].splice(i2, 1);
-                set2[1].splice(i2, 1);
-                while (!set2[0].length && path2.length) {
+                id2 = set22[1][i2];
+                set22[0].splice(i2, 1);
+                set22[1].splice(i2, 1);
+                while (!set22[0].length && path2.length) {
                   i2 = path2.pop();
-                  set2 = path2.pop();
-                  set2[0].splice(i2, 1);
-                  set2[1].splice(i2, 1);
+                  set22 = path2.pop();
+                  set22[0].splice(i2, 1);
+                  set22[1].splice(i2, 1);
                 }
                 delete cache2[id2];
               },
@@ -6878,11 +6878,11 @@ var require_axe = __commonJS({
           var forEach = Array.prototype.forEach;
           var create = Object.create;
           module2.exports = function(arg) {
-            var set2 = create(null);
+            var set22 = create(null);
             forEach.call(arguments, function(name) {
-              set2[name] = true;
+              set22[name] = true;
             });
-            return set2;
+            return set22;
           };
         });
         var require_is_callable2 = __commonJS2(function(exports2, module2) {
@@ -10210,12 +10210,12 @@ var require_axe = __commonJS({
           return color2;
         }
         setAll.returns = "color";
-        function set(color2, prop, value) {
+        function set2(color2, prop, value) {
           color2 = getColor(color2);
           if (arguments.length === 2 && _type(arguments[1]) === "object") {
             var object = arguments[1];
             for (var p3 in object) {
-              set(color2, p3, object[p3]);
+              set2(color2, p3, object[p3]);
             }
           } else {
             if (typeof value === "function") {
@@ -10232,7 +10232,7 @@ var require_axe = __commonJS({
           }
           return color2;
         }
-        set.returns = "color";
+        set2.returns = "color";
         function clone(color2) {
           return {
             space: color2.space,
@@ -11277,7 +11277,7 @@ var require_axe = __commonJS({
                   } else {
                     high = get(mappedColor, coordId);
                   }
-                  set(mappedColor, coordId, (low + high) / 2);
+                  set2(mappedColor, coordId, (low + high) / 2);
                 }
                 spaceColor = to(mappedColor, space2);
               } else {
@@ -12216,14 +12216,14 @@ var require_axe = __commonJS({
           return get(color2, [xyz_d65_default, "y"]);
         }
         function _setLuminance(color2, value) {
-          set(color2, [xyz_d65_default, "y"], value);
+          set2(color2, [xyz_d65_default, "y"], value);
         }
         function _register(Color3) {
           Object.defineProperty(Color3.prototype, "luminance", {
             get: function get2() {
               return _getLuminance(this);
             },
-            set: function set2(value) {
+            set: function set3(value) {
               _setLuminance(this, value);
             }
           });
@@ -12483,7 +12483,7 @@ var require_axe = __commonJS({
           var amount = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0.25;
           var space2 = ColorSpace_default.get("oklch", "lch");
           var lightness = [space2, "l"];
-          return set(color2, lightness, function(l) {
+          return set2(color2, lightness, function(l) {
             return l * (1 + amount);
           });
         }
@@ -12491,7 +12491,7 @@ var require_axe = __commonJS({
           var amount = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : 0.25;
           var space2 = ColorSpace_default.get("oklch", "lch");
           var lightness = [space2, "l"];
-          return set(color2, lightness, function(l) {
+          return set2(color2, lightness, function(l) {
             return l * (1 - amount);
           });
         }
@@ -12637,8 +12637,8 @@ var require_axe = __commonJS({
             var _adjust4 = _slicedToArray(_adjust3, 2);
             \u03B81 = _adjust4[0];
             \u03B82 = _adjust4[1];
-            set(color1, hue, \u03B81);
-            set(color2, hue, \u03B82);
+            set2(color1, hue, \u03B81);
+            set2(color2, hue, \u03B82);
           }
           if (_isNone(color1.alpha) && !_isNone(color2.alpha)) {
             color1.alpha = color2.alpha;
@@ -14450,7 +14450,7 @@ var require_axe = __commonJS({
                 get: function get2() {
                   return _this9.get(id3);
                 },
-                set: function set2(value) {
+                set: function set3(value) {
                   return _this9.set(id3, value);
                 }
               });
@@ -14570,7 +14570,7 @@ var require_axe = __commonJS({
         _Color.defineFunctions({
           get,
           getAll,
-          set,
+          set: set2,
           setAll,
           to,
           equals,
@@ -14630,7 +14630,7 @@ var require_axe = __commonJS({
                   }
                   return Reflect.get(obj, property, receiver);
                 },
-                set: function set2(obj, property, value, receiver) {
+                set: function set3(obj, property, value, receiver) {
                   if (property && _typeof(property) !== "symbol" && !(property in obj) || Number(property) >= 0) {
                     var _ColorSpace_default$r5 = ColorSpace_default.resolveCoord([space2, property]), index = _ColorSpace_default$r5.index;
                     if (index >= 0) {
@@ -14644,7 +14644,7 @@ var require_axe = __commonJS({
               });
               return proxy;
             },
-            set: function set2(coords2) {
+            set: function set3(coords2) {
               this.setAll(id2, coords2);
             },
             configurable: true,
@@ -15572,7 +15572,7 @@ var require_axe = __commonJS({
         var get_xpath_default = getXpath;
         var _cache = {};
         var cache = {
-          set: function set2(key2, value) {
+          set: function set3(key2, value) {
             validateKey(key2);
             _cache[key2] = value;
           },
@@ -22571,7 +22571,7 @@ var require_axe = __commonJS({
         var is_node_default = isNode;
         var cacheKey = "color.incompleteData";
         var incompleteData = {
-          set: function set2(key2, reason) {
+          set: function set3(key2, reason) {
             if (typeof key2 !== "string") {
               throw new Error("Incomplete data: key must be a string");
             }
@@ -22632,7 +22632,7 @@ var require_axe = __commonJS({
             get: function get2() {
               return this._r;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._r = value;
               this._red = Math.round(clamp2(value, 0, 1) * 255);
             }
@@ -22641,7 +22641,7 @@ var require_axe = __commonJS({
             get: function get2() {
               return this._g;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._g = value;
               this._green = Math.round(clamp2(value, 0, 1) * 255);
             }
@@ -22650,7 +22650,7 @@ var require_axe = __commonJS({
             get: function get2() {
               return this._b;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._b = value;
               this._blue = Math.round(clamp2(value, 0, 1) * 255);
             }
@@ -22659,7 +22659,7 @@ var require_axe = __commonJS({
             get: function get2() {
               return this._red;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._r = value / 255;
               this._red = clamp2(value, 0, 255);
             }
@@ -22668,7 +22668,7 @@ var require_axe = __commonJS({
             get: function get2() {
               return this._green;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._g = value / 255;
               this._green = clamp2(value, 0, 255);
             }
@@ -22677,7 +22677,7 @@ var require_axe = __commonJS({
             get: function get2() {
               return this._blue;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._b = value / 255;
               this._blue = clamp2(value, 0, 255);
             }
@@ -23316,7 +23316,7 @@ var require_axe = __commonJS({
               }
               return this._cache.elementInternals;
             },
-            set: function set2(value) {
+            set: function set3(value) {
               this._cache.elementInternals = value;
             }
           }]);
@@ -40134,7 +40134,7 @@ var MANUAL_REVIEW = [
   "1.4.1 Use of colour and 1.4.11 Non-text contrast (where not measured): is colour the only cue anywhere?",
   "2.4.4 / 2.4.6 Link purpose, headings and labels: are they descriptive in context?",
   "2.5.7 Dragging movements: does every drag have a single-pointer alternative?",
-  "3.1.2 Language of parts, 3.2.6 Consistent help, 3.3.7 Redundant entry, 3.3.8 Accessible authentication (beyond paste blocking).",
+  "3.1.2 Language of parts (only sentences and labels in eight languages are checked), 3.2.6 Consistent help, 3.3.7 Redundant entry, 3.3.8 Accessible authentication (beyond paste blocking).",
   "4.1.3 Status messages and the overall experience with a screen reader and with voice control."
 ];
 
@@ -40154,6 +40154,66 @@ function newRunId(now = /* @__PURE__ */ new Date()) {
 function slug(text, max = 48) {
   const s = text.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max).replace(/-+$/g, "");
   return s || "item";
+}
+
+// src/core/language.ts
+var WORDS = {
+  en: "the and of to in is are was were be been for with your you we our us this that these those it its on at by from as or not can will have has had what when where which who how why if all any more do does but they their there here about into than then an",
+  tr: "ve bir bu i\xE7in ile da de mi ne en \xE7ok daha her gibi olarak olan sonra kadar veya ya ama de\u011Fil var yok sen siz biz size sana bize nas\u0131l neden hangi ka\xE7 t\xFCm b\xFCt\xFCn \u015Fu \u015Fey ise hem g\xF6re \xFCzere art\u0131k yeni",
+  de: "der die das und ist sind ein eine einen einem einer nicht mit f\xFCr auf von zu im in den dem des sie wir ihr ihre ihren unser unsere wird werden kann k\xF6nnen haben hat auch als oder aber bei nach aus wie was wenn mehr alle \xFCber bis zum zur",
+  es: "el la los las de y en un una es son que por para con su sus se del al m\xE1s como pero no lo le nos nuestro nuestra tu tus est\xE1 est\xE1n ser tiene todo todos cuando donde qu\xE9 c\xF3mo este esta sin sobre o a",
+  fr: "le la les de des du et en un une est sont que qui pour par avec sur dans ce cette ces vous votre vos nous notre nos au aux plus pas ne se sa son ses il elle ou mais comme \xEAtre avoir tout tous \xE0 o\xF9",
+  it: "il lo la i gli le di e in un una \xE8 sono che per con su da del della dei delle al alla nel nella pi\xF9 come ma non si ci tuo tua vostro nostro nostra questo questa tutti tutto anche o a essere hai",
+  pt: "o a os as de e em um uma \xE9 s\xE3o que por para com seu sua seus suas se do da dos das no na nos nas ao mais como mas n\xE3o voc\xEA n\xF3s nosso nossa este esta todos tudo quando onde ou ser tem est\xE1",
+  nl: "de het een en is zijn van in op te voor met niet dat die deze dit je jouw u uw wij we ons onze ook als of maar bij naar uit aan om er wordt worden kan kunnen heeft hebben wat wanneer waar hoe meer alle"
+};
+var CONTROLS = {
+  en: "read learn more sign skip content close open show view next previous click search submit loading add remove",
+  tr: "devam giri\u015F yap kapat a\xE7 g\xF6nder g\xF6ster oku fazla incele ara ekle sil kaydet y\xFCkleniyor sayfa",
+  de: "mehr erfahren weiter schlie\xDFen \xF6ffnen anmelden suchen zur\xFCck senden anzeigen",
+  es: "leer m\xE1s ver cerrar abrir buscar enviar siguiente iniciar sesi\xF3n",
+  fr: "lire plus voir fermer ouvrir rechercher envoyer suivant connexion savoir"
+};
+var set = (words2) => new Set((words2 ?? "").split(" ").filter(Boolean));
+var LEXICON = Object.fromEntries(
+  Object.keys(WORDS).map((l) => [
+    l,
+    { words: set(WORDS[l]), controls: set(CONTROLS[l]) }
+  ])
+);
+var LETTERS = { tr: /[ğşı]/u, de: /ß/u, pt: /[ãõ]/u, es: /ñ/u };
+function languageOf(tag) {
+  const base2 = (tag ?? "").trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return base2 in LEXICON ? base2 : null;
+}
+function detectLanguage(text) {
+  const tokens = text.normalize("NFC").match(new RegExp("\\p{L}+(?:['\u2019]\\p{L}+)?", "gu")) ?? [];
+  if (tokens.length < 2) return null;
+  const lower = [...new Set(tokens.map((t) => t.toLocaleLowerCase("en")))];
+  const nameLike = tokens.length < 6 && tokens.filter((t) => t.length > 3).every((t) => new RegExp("^\\p{Lu}", "u").test(t));
+  const scores = Object.keys(LEXICON).map((language) => {
+    const { words: words2, controls } = LEXICON[language];
+    const known = lower.filter((t) => words2.has(t) || controls.has(t));
+    const letters = tokens.filter((t) => LETTERS[language]?.test(t) && !new RegExp("^\\p{Lu}", "u").test(t)).length;
+    const label = known.length === lower.length && lower.some((t) => controls.has(t));
+    return { language, score: nameLike && !label ? 0 : known.length + 2 * letters };
+  });
+  scores.sort((a, b) => b.score - a.score);
+  const [best, second] = scores;
+  if (best.score < 2 || best.score < second.score * 1.5 || best.score - second.score < 2) return null;
+  return { language: best.language, sure: tokens.length >= 8 && best.score >= 4 };
+}
+function checkLanguages(texts) {
+  let decided = 0;
+  const foreign = [];
+  for (const item of texts) {
+    const declared = languageOf(item.lang);
+    const found = declared && detectLanguage(item.text);
+    if (!found) continue;
+    decided++;
+    if (found.language !== declared) foreign.push({ ...item, ...found });
+  }
+  return { decided, foreign };
 }
 
 // src/core/lexicon.ts
@@ -42910,7 +42970,43 @@ var probe_default = `// Runs inside the audited page. Plain JavaScript (no impor
     l.getAttribute('hreflang'),
   );
 
+  // ---- Texts with the language they claim (WCAG 3.1.1, 3.1.2); core/language.ts decides. ----
+  const FOREIGN_BY_NATURE =
+    'code, pre, kbd, samp, var, blockquote, q, cite, address, script, style, noscript, template, svg, a[hreflang], [translate="no"], .notranslate';
+  const texts = [];
+  const pushText = (el, value, source) => {
+    const t = (value || '').replace(/\\s+/g, ' ').trim();
+    if (t.length < 6 || texts.length >= 600) return;
+    texts.push({
+      text: t.slice(0, 240),
+      selector: selectorOf(el),
+      rect: rectOf(el),
+      lang: el.closest('[lang]')?.getAttribute('lang') ?? null,
+      source,
+    });
+  };
+  const ownText = (el) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim());
+  const taken = new Set();
+  for (const el of Array.from(document.body ? document.body.querySelectorAll('*') : []).slice(0, 6000)) {
+    if (texts.length >= 600) break;
+    if (el.closest(FOREIGN_BY_NATURE)) continue;
+    // A sentence is read as a whole: its links and emphasis belong to it unless they name their own language.
+    let inside = false;
+    for (let p = el.parentElement; p && !inside && !el.hasAttribute('lang'); p = p.parentElement)
+      inside = taken.has(p);
+    const spoken = !inside && ownText(el);
+    const names = ['aria-label', 'alt', 'title', 'placeholder'].filter((a) => el.getAttribute(a)?.trim());
+    if (!spoken && !names.length) continue;
+    if (!isVisible(el)) continue;
+    if (spoken) {
+      taken.add(el);
+      pushText(el, text(el), 'text');
+    }
+    for (const a of names) pushText(el, el.getAttribute(a), a);
+  }
+
   return {
+    texts,
     unsizedImages,
     structure,
     styles,
@@ -43120,7 +43216,7 @@ async function settleFocus(page) {
   ).catch(() => void 0);
 }
 async function heldFocus(page, tabKey, selectors) {
-  const set = new Set(selectors);
+  const set2 = new Set(selectors);
   const start = async () => {
     await page.evaluate(
       `((s) => { const el = document.querySelector(s); if (el) el.focus(); })(${JSON.stringify(selectors[0])})`
@@ -43132,9 +43228,9 @@ async function heldFocus(page, tabKey, selectors) {
       await page.keyboard.press(key);
       await settleFocus(page);
       const sel = await page.evaluate(ACTIVE_SELECTOR).catch(() => null);
-      if (!sel || !grow && !set.has(sel)) return false;
-      set.add(sel);
-      if (set.size > HELD_MAX) return false;
+      if (!sel || !grow && !set2.has(sel)) return false;
+      set2.add(sel);
+      if (set2.size > HELD_MAX) return false;
     }
     return true;
   };
@@ -43147,9 +43243,9 @@ async function heldFocus(page, tabKey, selectors) {
   await settleFocus(page);
   if (!await stays(tabKey, false)) return null;
   const inModal = await page.evaluate(
-    `((sels) => sels.some((s) => { const el = document.querySelector(s); return !!el && !!el.closest('[aria-modal="true"], dialog[open], [role="dialog"], [role="alertdialog"]'); }))(${JSON.stringify([...set])})`
+    `((sels) => sels.some((s) => { const el = document.querySelector(s); return !!el && !!el.closest('[aria-modal="true"], dialog[open], [role="dialog"], [role="alertdialog"]'); }))(${JSON.stringify([...set2])})`
   ).catch(() => true);
-  return inModal ? null : [...set];
+  return inModal ? null : [...set2];
 }
 async function shotAround(page, r) {
   const pad = 24;
@@ -44352,7 +44448,11 @@ async function capturePage(ctx, url, vp, opts) {
       obs.errors.push(`probe: ${e.message.split("\n")[0]}`);
       return null;
     });
-    if (obs.probe) sanitizeInventory(obs.probe.inventory);
+    if (obs.probe) {
+      sanitizeInventory(obs.probe.inventory);
+      const { texts, ...rest } = obs.probe;
+      obs.probe = { ...rest, ...texts ? { languages: checkLanguages(texts) } : {} };
+    }
     if (opts.axe !== false) {
       obs.axe = await runAxe(page).catch((e) => {
         obs.errors.push(`axe could not run on this page: ${e.message.split("\n")[0]}`);
@@ -46827,6 +46927,81 @@ function pickData(d) {
   return out;
 }
 var stopSnippet = (s) => s.markup ? excerpt(`${s.markup}${s.name}`, 240) : s.name;
+var LANGUAGE_NAMES = {
+  en: "English",
+  tr: "Turkish",
+  de: "German",
+  es: "Spanish",
+  fr: "French",
+  it: "Italian",
+  pt: "Portuguese",
+  nl: "Dutch"
+};
+function languageFindings(obs) {
+  const check = obs.probe?.languages;
+  if (!check?.foreign.length) return [];
+  const vp = obs.viewport.name;
+  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const evidence = (items) => items.slice(0, 10).map((f) => ({
+    type: "element",
+    selector: f.selector,
+    rect: f.rect,
+    snippet: excerpt(f.text, 160),
+    data: { source: f.source, declared: f.lang ?? "", detected: f.language },
+    note: `${LANGUAGE_NAMES[f.language]}${f.source === "text" ? "" : `, in ${f.source}`}`,
+    ...shot
+  }));
+  const base2 = { category: "accessibility", url: obs.url, viewport: vp, provenance: "heuristic" };
+  const pageLang = obs.probe?.inventory.lang ?? "";
+  const count = (language) => check.foreign.filter((f) => f.language === language).length;
+  const main2 = check.foreign.map((f) => f.language).sort((a, b) => count(b) - count(a))[0];
+  const ofPage = check.foreign.filter((f) => f.language === main2 && f.lang === pageLang);
+  if (ofPage.length >= 5 && ofPage.length > check.decided * 0.6 && ofPage.some((f) => f.sure)) {
+    return [
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/page-language",
+        title: "The page says it is in another language than it is",
+        kind: "defect",
+        severity: "serious",
+        confidence: "high",
+        description: `<html lang="${pageLang}">, but ${ofPage.length} of ${check.decided} texts whose language could be told are ${LANGUAGE_NAMES[main2]}.`,
+        impact: "Screen readers pronounce the whole page with the wrong voice, and browsers offer the wrong translation.",
+        recommendation: `Set lang on <html> to the language of the page (lang="${main2}").`,
+        standards: [wcag("3.1.1")],
+        evidence: evidence(ofPage),
+        occurrences: 1,
+        reproduction: [`Open ${obs.url} and compare <html lang> with the text of the page.`]
+      })
+    ];
+  }
+  const out = [];
+  for (const sure of [true, false]) {
+    const items = check.foreign.filter((f) => f.sure === sure);
+    if (!items.length) continue;
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: sure ? "jourilo/text-language" : "jourilo/text-language-review",
+        title: sure ? "Text in another language than the page" : "Needs manual review: a short text looks like another language than the page",
+        kind: sure ? "defect" : "needs-review",
+        severity: sure ? "moderate" : "minor",
+        confidence: sure ? "medium" : "low",
+        description: `${items.length} text(s) are written in ${[...new Set(items.map((f) => LANGUAGE_NAMES[f.language]))].join(", ")} but carry lang="${items[0].lang ?? ""}" (told by function words and letters; names, quotes and code are left out).`,
+        impact: "Visitors meet a sentence they may not understand, and screen readers read it with the wrong pronunciation.",
+        recommendation: 'Translate the text. If it is meant to be in another language, put that language on its element (e.g. <span lang="en">).',
+        standards: [wcag("3.1.2")],
+        evidence: evidence(items),
+        occurrences: items.length,
+        reproduction: [
+          `Open ${obs.url} at the ${vp} viewport.`,
+          `Find \`${items[0].selector}\` and read it.`
+        ]
+      })
+    );
+  }
+  return out;
+}
 function keyboardFindings(obs) {
   const kb = obs.keyboard;
   if (!kb) return [];
@@ -47766,6 +47941,7 @@ function staleServerSuspect(observations) {
 var PAGE_RULES = {
   axe: axeFindings,
   keyboard: keyboardFindings,
+  language: languageFindings,
   widgets: widgetFindings,
   structure: structureFindings,
   measuredA11y: measuredA11yFindings,
@@ -50927,6 +51103,22 @@ var RULE_TEXT_TR = {
     title: "Parola veya kod alanlar\u0131na yap\u0131\u015Ft\u0131rma engellenmi\u015F",
     impact: "Parola y\xF6neticisi kullananlar ve parolay\u0131 ezberleyip yeniden yazamayan, bili\u015Fsel veya motor engeli olan ki\u015Filer giri\u015F yapamaz.",
     recommendation: "Kimlik bilgisi alanlar\u0131ndaki yap\u0131\u015Ft\u0131rma engelini (onpaste i\u015Fleyicileri, paste olay\u0131nda preventDefault) kald\u0131r\u0131n."
+  },
+  "jourilo/page-language": {
+    title: "Sayfan\u0131n dili yanl\u0131\u015F yaz\u0131lm\u0131\u015F",
+    dynamic: ["recommendation"],
+    impact: "Ekran okuyucular b\xFCt\xFCn sayfay\u0131 yanl\u0131\u015F sesle okur, taray\u0131c\u0131lar da yanl\u0131\u015F \xE7eviri \xF6nerir.",
+    recommendation: "<html> \xF6\u011Fesindeki lang de\u011Ferini sayfan\u0131n ger\xE7ek diline \xE7evirin."
+  },
+  "jourilo/text-language": {
+    title: "Sayfan\u0131n dilinden farkl\u0131 dilde metin",
+    impact: "Ziyaret\xE7iler anlamayabilecekleri bir c\xFCmleyle kar\u015F\u0131la\u015F\u0131r; ekran okuyucular da onu yanl\u0131\u015F telaffuzla okur.",
+    recommendation: 'Metni \xE7evirin. Bilerek ba\u015Fka dildeyse o dili \xF6\u011Fenin \xFCzerine yaz\u0131n (\xF6r. <span lang="en">).'
+  },
+  "jourilo/text-language-review": {
+    title: "Elle incelenmeli: k\u0131sa bir metin sayfan\u0131n dilinden farkl\u0131 g\xF6r\xFCn\xFCyor",
+    impact: "Ziyaret\xE7iler anlamayabilecekleri bir c\xFCmleyle kar\u015F\u0131la\u015F\u0131r; ekran okuyucular da onu yanl\u0131\u015F telaffuzla okur.",
+    recommendation: 'Metni \xE7evirin. Bilerek ba\u015Fka dildeyse o dili \xF6\u011Fenin \xFCzerine yaz\u0131n (\xF6r. <span lang="en">).'
   },
   "jourilo/input-purpose": {
     dynamic: ["recommendation"],
@@ -56548,6 +56740,30 @@ var RULES2 = [
     "serious",
     "Pasting into password or code fields is blocked",
     ["WCAG 2.2 3.3.8"]
+  ),
+  rule(
+    "jourilo/page-language",
+    "accessibility",
+    "defect",
+    "serious",
+    "The page says it is in another language than it is",
+    ["WCAG 2.2 3.1.1"]
+  ),
+  rule(
+    "jourilo/text-language",
+    "accessibility",
+    "defect",
+    "moderate",
+    "Text in another language than the page",
+    ["WCAG 2.2 3.1.2"]
+  ),
+  rule(
+    "jourilo/text-language-review",
+    "accessibility",
+    "needs-review",
+    "minor",
+    "Needs manual review: a short text looks like another language than the page",
+    ["WCAG 2.2 3.1.2"]
   ),
   rule(
     "jourilo/input-purpose",

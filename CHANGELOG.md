@@ -4,6 +4,17 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+### Added
+
+- **Text in another language than the page (WCAG 3.1.1, 3.1.2).** Three rules, for English, Turkish, German, Spanish,
+  French, Italian, Portuguese and Dutch, without a model or a new dependency:
+  - `jourilo/page-language`: `<html lang>` names another language than the page is written in (serious).
+  - `jourilo/text-language`: a sentence that was left untranslated, on the page or in an accessible name (moderate).
+  - `jourilo/text-language-review`: a short text that looks foreign, such as "Read more" on a Turkish page (needs review).
+
+  Names, brands, quotes, addresses, code, links with `hreflang`, `translate="no"` and parts with their own `lang` are left
+  out. Run data keeps only the texts that were reported. Fixture: `fixtures/sites/language-lab`.
+
 ## [1.6.0] - 2026-11-16
 
 A report redesign and a rebuilt README. No change to what Jourilo finds. Run data and `RUN_SCHEMA_VERSION` (1) are

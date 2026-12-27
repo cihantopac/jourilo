@@ -7,6 +7,7 @@ import { EVIDENCE_QUALITY, type EvidenceMode, FULL_PAGE_MAX_HEIGHT } from '../au
 import { AXE_TAGS } from '../audit/standards.js';
 import { toPosix } from '../core/fs-safety.js';
 import { shortHash, slug } from '../core/hash.js';
+import { checkLanguages, type LanguageCheck, type PageText } from '../core/language.js';
 import { lexiconSources } from '../core/lexicon.js';
 import { GUARD_UPSTREAM_ERROR_HEADER } from '../core/net-guard.js';
 import { excerpt, redactText, redactUrl, redactUrlsIn } from '../core/redact.js';
@@ -79,6 +80,8 @@ export interface ProbeResult {
     ctas: { selector: string; text: string; background: string; color: string; rect: Rect }[];
   };
   hreflang?: string[];
+  /** Texts in another language than they claim; replaces the raw texts of the probe. */
+  languages?: LanguageCheck;
   undersized: {
     selector: string;
     rect: Rect;
@@ -582,7 +585,12 @@ export async function capturePage(
         obs.errors.push(`probe: ${e.message.split('\n')[0]}`);
         return null;
       })) as ProbeResult | null;
-    if (obs.probe) sanitizeInventory(obs.probe.inventory);
+    if (obs.probe) {
+      sanitizeInventory(obs.probe.inventory);
+      // Only what is foreign is kept: the page's own text has no place in the run data.
+      const { texts, ...rest } = obs.probe as ProbeResult & { texts?: PageText[] };
+      obs.probe = { ...rest, ...(texts ? { languages: checkLanguages(texts) } : {}) };
+    }
 
     if (opts.axe !== false) {
       obs.axe = await runAxe(page).catch((e: Error) => {
