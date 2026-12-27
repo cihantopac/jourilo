@@ -13,6 +13,7 @@ import {
   newContext,
   type PageObservation,
 } from '../browser/capture.js';
+import { consentVisit } from '../browser/consent-visit.js';
 import type { BrowserName } from '../browser/runtime.js';
 import {
   type GuardedSession,
@@ -69,6 +70,7 @@ import {
   widgetFindings,
 } from './rules/accessibility.js';
 import { performanceFindings, reliabilityFindings, responsiveFindings } from './rules/experience.js';
+import { consentFindings } from './rules/measurement.js';
 import { staleServerSuspect } from './stale-server.js';
 
 export type Rule = (obs: PageObservation) => Finding[];
@@ -141,6 +143,8 @@ export interface AuditOptions {
   /** Submit forms empty to test validation feedback (local hosts by default; public hosts need allowSubmit). */
   forms?: boolean;
   allowSubmit?: boolean;
+  /** `--consent`: one more visit that accepts the cookie notice and watches the measurement tags. */
+  consent?: boolean;
   /** Discovery only: capture inventory, skip axe, keyboard walk, forms and rules. */
   inventoryOnly?: boolean;
   /** Visits per page × viewport for lab metrics (median reported). Default 1. */
@@ -679,6 +683,40 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
         limitations.push(
           'Form validation was not tested: submitting forms on a public host requires --allow-submit (authorized test environments only).',
         );
+      }
+
+      // 4. The visit that says yes to the cookie notice. Its reports to measurement services never leave the browser.
+      const start = observations.find((o) => (o.status ?? 200) < 400);
+      if (opts.consent && !opts.inventoryOnly && start) {
+        halt();
+        progress({ phase: 'consent', message: `  consent  ${start.url}`, url: start.url });
+        const ctx = await newContext(browser, start.viewport, {
+          runDir,
+          timeoutMs: opts.timeoutMs,
+          ...(opts.locale ? { locale: opts.locale } : {}),
+          ...(storageState ? { storageState } : {}),
+          ...browsing,
+        });
+        const visit = consentVisit(ctx, start.finalUrl, { timeoutMs: opts.timeoutMs });
+        try {
+          const seen = await withinGrace(visit, signal, () => ctx.close());
+          formFindings.push(...consentFindings(seen, start.viewport.name));
+          if (!seen.notice)
+            limitations.push(
+              `No cookie notice was found on ${start.url}, so measurement after consent was not checked.`,
+            );
+          else if (!seen.notice.accept)
+            limitations.push(
+              `The cookie notice on ${start.url} has no button that Jourilo reads as "accept".`,
+            );
+        } catch (err) {
+          if (err instanceof AuditStopped) throw err;
+          limitations.push(
+            `Measurement after consent was not checked: ${(err as Error).message.split('\n')[0]}`,
+          );
+        } finally {
+          await ctx.close().catch(() => undefined);
+        }
       }
     } catch (err) {
       if (err instanceof NameUnresolved) {

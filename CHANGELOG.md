@@ -15,6 +15,11 @@ All notable changes are documented here. The project follows [Semantic Versionin
   Names, brands, quotes, addresses, code, links with `hreflang`, `translate="no"` and parts with their own `lang` are left
   out. Run data keeps only the texts that were reported. Fixture: `fixtures/sites/language-lab`.
 
+- **`--consent`: is anything measured, and only after a yes?** One more visit to the first page accepts the cookie notice and
+  watches the measurement tags (Google Analytics and Ads, Tag Manager, Meta, TikTok, LinkedIn, Clarity, Hotjar, Yandex,
+  Matomo, Plausible, PostHog, Mixpanel, Amplitude). Their reports are answered in the browser and never sent, so the visit
+  leaves no trace in the statistics. Off by default. Rules: `jourilo/tracking-before-consent`, `jourilo/tracking-failed`,
+  `jourilo/tracking-silent` and `jourilo/tracking-not-started` (the last two for a person to check).
 - `jourilo/label-ignored`: an `aria-label` that says more than the text on an element that may not have a name (minor).
 
 ### Changed

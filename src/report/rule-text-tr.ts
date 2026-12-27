@@ -104,6 +104,30 @@ export const RULE_TEXT_TR: Record<string, RuleTextTr> = {
     recommendation:
       'Metni çevirin. Bilerek başka dildeyse o dili öğenin üzerine yazın (ör. <span lang="en">).',
   },
+  'jourilo/tracking-before-consent': {
+    title: 'Ziyaretçiler çerez kutusunu yanıtlamadan ölçülüyor',
+    impact: 'Sorunun bir etkisi kalmaz: "hayır" diyen kişi zaten ölçülmüştür.',
+    recommendation:
+      'Ölçüm kodlarını yalnızca yanıttan sonra yükleyin ya da o ana kadar hiçbir şey göndermeyen kipte başlatın.',
+  },
+  'jourilo/tracking-failed': {
+    title: 'Ölçüm kodu yüklenmiyor',
+    impact: 'Ziyaretler, satışlar ve reklamın sonucu sayılmaz, kimse de fark etmez.',
+    recommendation: 'Kodun adresini ya da kimliğini düzeltin; artık kullanılmıyorsa kaldırın.',
+  },
+  'jourilo/tracking-not-started': {
+    title: 'Elle incelenmeli: izinden sonra hiçbir şey ölçülmüyor görünüyor',
+    impact:
+      'Burada bir ölçüm kodu olması gerekiyorsa, durduğu günden beri bütün ziyaretler istatistiklerde eksiktir.',
+    recommendation:
+      'Çerez kutusunu kendiniz kabul edin ve ziyaretin istatistiklerinizde göründüğünü kontrol edin.',
+  },
+  'jourilo/tracking-silent': {
+    title: 'Ölçüm kodu yükleniyor ama hiçbir şey bildirmiyor',
+    impact: 'Yüklenen kod her kontrol listesinde doğru görünür, istatistikler ise boş kalır.',
+    recommendation:
+      'Kodun kimliğini ve iznin ona iletildiğini kontrol edin (Google için: consent mode "granted").',
+  },
   'jourilo/input-purpose': {
     dynamic: ['recommendation'],
     title: 'Kişisel veri alanlarında autocomplete yok',

@@ -5071,17 +5071,17 @@ var require_axe = __commonJS({
           var objPropertyIsEnumerable = Object.prototype.propertyIsEnumerable;
           module2.exports = function(method, defVal) {
             return function(obj, cb) {
-              var list2, thisArg = arguments[2], compareFn = arguments[3];
+              var list3, thisArg = arguments[2], compareFn = arguments[3];
               obj = Object(value(obj));
               callable(cb);
-              list2 = keys(obj);
+              list3 = keys(obj);
               if (compareFn) {
-                list2.sort(typeof compareFn === "function" ? bind.call(compareFn, obj) : void 0);
+                list3.sort(typeof compareFn === "function" ? bind.call(compareFn, obj) : void 0);
               }
               if (typeof method !== "function") {
-                method = list2[method];
+                method = list3[method];
               }
-              return call.call(method, list2, function(key2, index) {
+              return call.call(method, list3, function(key2, index) {
                 if (!objPropertyIsEnumerable.call(obj, key2)) {
                   return defVal;
                 }
@@ -8287,13 +8287,13 @@ var require_axe = __commonJS({
               if (typeof predicate !== "function") {
                 throw new TypeError("predicate must be a function");
               }
-              var list2 = Object(this);
-              var length = list2.length >>> 0;
+              var list3 = Object(this);
+              var length = list3.length >>> 0;
               var thisArg = arguments[1];
               var value2;
               for (var i2 = 0; i2 < length; i2++) {
-                value2 = list2[i2];
-                if (predicate.call(thisArg, value2, i2, list2)) {
+                value2 = list3[i2];
+                if (predicate.call(thisArg, value2, i2, list3)) {
                   return value2;
                 }
               }
@@ -8310,12 +8310,12 @@ var require_axe = __commonJS({
               if (typeof predicate !== "function") {
                 throw new TypeError("predicate must be a function");
               }
-              var list2 = Object(this);
-              var length = list2.length >>> 0;
+              var list3 = Object(this);
+              var length = list3.length >>> 0;
               var value2;
               for (var i2 = 0; i2 < length; i2++) {
-                value2 = list2[i2];
-                if (predicate.call(thisArg, value2, i2, list2)) {
+                value2 = list3[i2];
+                if (predicate.call(thisArg, value2, i2, list3)) {
                   return i2;
                 }
               }
@@ -15202,12 +15202,12 @@ var require_axe = __commonJS({
           };
         }
         function pushToList(map, key2, nodeIdx) {
-          var list2 = map.get(key2);
-          if (!list2) {
-            list2 = [];
-            map.set(key2, list2);
+          var list3 = map.get(key2);
+          if (!list3) {
+            list3 = [];
+            map.set(key2, list3);
           }
-          list2.push(nodeIdx);
+          list3.push(nodeIdx);
         }
         function nthChildMap(domParent, cache2) {
           var nthMap = cache2.get(domParent);
@@ -28264,7 +28264,7 @@ var require_axe = __commonJS({
         function validateAttrValue(vNode, attr) {
           vNode = vNode instanceof abstract_virtual_node_default ? vNode : get_node_from_tree_default(vNode);
           var matches4;
-          var list2;
+          var list3;
           var value = vNode.attr(attr);
           var attrInfo = standards_default.ariaAttrs[attr];
           if (!attrInfo) {
@@ -28279,10 +28279,10 @@ var require_axe = __commonJS({
             case "nmtoken":
               return typeof value === "string" && attrInfo.values.includes(value.toLowerCase());
             case "nmtokens":
-              list2 = token_list_default(value);
-              return list2.reduce(function(result, token) {
+              list3 = token_list_default(value);
+              return list3.reduce(function(result, token) {
                 return result && attrInfo.values.includes(token);
-              }, list2.length !== 0);
+              }, list3.length !== 0);
             case "idref":
               try {
                 var doc = get_root_node_default2(vNode.actualNode);
@@ -43712,22 +43712,22 @@ function watchContext(browser, ctx) {
 }
 function networkLimitations(r) {
   const out = [];
-  const list2 = (bs) => `${bs.slice(0, 3).map((b) => `${b.host}:${b.port}`).join(", ")}${bs.length > 3 ? ", \u2026" : ""}`;
+  const list3 = (bs) => `${bs.slice(0, 3).map((b) => `${b.host}:${b.port}`).join(", ")}${bs.length > 3 ? ", \u2026" : ""}`;
   const byName = (b) => /--(allow|block)-hosts/.test(b.reason);
   const listed = r.blocked.filter(byName);
   const denied = r.blocked.filter((b) => !byName(b) && b.reason.includes("--deny-local"));
   const other = r.blocked.filter((b) => !byName(b) && !b.reason.includes("--deny-local"));
   if (listed.length)
     out.push(
-      `The network guard refused ${listed.length} connection(s) to hosts excluded by --allow-hosts / --block-hosts (${list2(listed)}); content that depends on them was not loaded.`
+      `The network guard refused ${listed.length} connection(s) to hosts excluded by --allow-hosts / --block-hosts (${list3(listed)}); content that depends on them was not loaded.`
     );
   if (denied.length)
     out.push(
-      `The network guard refused ${denied.length} connection(s) to local addresses because --deny-local is set (${list2(denied)}); content that depends on them was not loaded.`
+      `The network guard refused ${denied.length} connection(s) to local addresses because --deny-local is set (${list3(denied)}); content that depends on them was not loaded.`
     );
   if (other.length)
     out.push(
-      `The network guard refused ${other.length} connection(s) to non-public addresses (${list2(other)}); content that depends on them was not loaded.`
+      `The network guard refused ${other.length} connection(s) to non-public addresses (${list3(other)}); content that depends on them was not loaded.`
     );
   if (r.escaped.length)
     out.push(
@@ -44710,6 +44710,128 @@ function sanitizeInventory(inv) {
   }
 }
 
+// src/browser/consent-visit.ts
+var TAG_SERVICES = [
+  {
+    name: "Google Analytics / Google Ads",
+    script: /googletagmanager\.com\/gtag\/js|google-analytics\.com\/(analytics|ga)\.js/,
+    hit: /(google-analytics|analytics\.google|googletagmanager)\.com\/((j|r)\/)?(g\/)?collect|google(adservices)?\.[a-z.]+\/(pagead|ccm)\/|doubleclick\.net\//
+  },
+  { name: "Google Tag Manager", script: /googletagmanager\.com\/gtm\.js/, hit: /^$/ },
+  {
+    name: "Meta Pixel",
+    script: /connect\.facebook\.net\/.*\/(fbevents|sdk)\.js/,
+    hit: /facebook\.com\/(tr|privacy_sandbox)\b/
+  },
+  {
+    name: "TikTok Pixel",
+    script: /analytics\.tiktok\.com\/i18n\/pixel/,
+    hit: /analytics\.tiktok\.com\/api\//
+  },
+  { name: "LinkedIn Insight", script: /snap\.licdn\.com\/li\.lms/, hit: /px\.ads\.linkedin\.com\// },
+  { name: "Microsoft Clarity", script: /clarity\.ms\/(tag|s)\//, hit: /clarity\.ms\/collect/ },
+  {
+    name: "Hotjar",
+    script: /static\.hotjar\.com|script\.hotjar\.com/,
+    hit: /hotjar\.(com|io)\/api|wss?:.*hotjar/
+  },
+  { name: "Yandex Metrica", script: /mc\.yandex\.\w+\/metrika/, hit: /mc\.yandex\.\w+\/(watch|webvisor)/ },
+  { name: "Matomo", script: /\/(matomo|piwik)\.js/, hit: /\/(matomo|piwik)\.php/ },
+  { name: "Plausible", script: /plausible\.io\/js/, hit: /plausible\.io\/api\/event/ },
+  {
+    name: "PostHog",
+    script: /posthog\.com\/static/,
+    hit: /posthog\.com\/(e|i|capture|batch|decide|flags)\b/
+  },
+  { name: "Mixpanel", script: /mxpnl\.com/, hit: /mixpanel\.com\/(track|engage)/ },
+  { name: "Amplitude", script: /cdn\.amplitude\.com/, hit: /amplitude\.com\/(2\/httpapi|batch|$)/ }
+];
+var ACCEPT = new RegExp("^(?!.*\\b(only|necessary|essential|reject|decline|settings|yaln\u0131z|sadece|zorunlu|reddet|ayar\\w*|nur|notwendige|ablehnen|solo|necesarias|rechazar|refuser|rifiuta|rejeitar|weigeren|alleen)\\b).*\\b(accept|agree|allow|ok|okay|got it|yes|kabul|izin ver|onayl\\w+|tamam|anlad\u0131m|akzeptieren|zustimmen|einverstanden|erlauben|aceptar|acepto|permitir|accepter|accepte|autoriser|accetta|accetto|consenti|aceitar|aceito|accepteren|akkoord|toestaan)(?!\\p{L})", "iu");
+var isAccept = (name) => ACCEPT.test(name.toLocaleLowerCase("tr")) || ACCEPT.test(name);
+var readNotice = () => {
+  const cookie = /cookie|çerez|galletas|consent/iu;
+  const seen = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  };
+  const boxes = Array.from(document.querySelectorAll("body *")).filter((el) => {
+    const cs = getComputedStyle(el);
+    const floats = cs.position === "fixed" || cs.position === "sticky" || el.getAttribute("role") === "dialog";
+    const t = el.innerText ?? "";
+    return floats && seen(el) && t.length < 3e3 && cookie.test(t) && el.querySelector('button, [role="button"], a');
+  });
+  const box = boxes.sort((a, b) => a.innerText.length - b.innerText.length)[0];
+  if (!box) return null;
+  const buttons = Array.from(box.querySelectorAll('button, [role="button"], a')).filter(seen);
+  buttons.forEach((b, i) => {
+    b.setAttribute("data-jourilo-consent", String(i));
+  });
+  return buttons.map((b) => (b.getAttribute("aria-label") || b.innerText || "").replace(/\s+/g, " ").trim());
+};
+var TagWatch = class {
+  seen = /* @__PURE__ */ new Map();
+  of(name) {
+    const known = this.seen.get(name);
+    if (known) return known;
+    const fresh = { name, loaded: false, failed: false, hits: 0 };
+    this.seen.set(name, fresh);
+    return fresh;
+  }
+  async attach(ctx, page) {
+    await ctx.route(
+      (url) => TAG_SERVICES.some((s) => s.hit.source !== "^$" && s.hit.test(url.href)),
+      async (route) => {
+        const url = route.request().url();
+        const service = TAG_SERVICES.find((s) => s.hit.test(url));
+        if (service) this.of(service.name).hits++;
+        await route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
+      }
+    );
+    const script = (r) => TAG_SERVICES.find((s) => s.script.test(r.url()));
+    page.on("requestfailed", (r) => {
+      const s = script(r);
+      if (s) this.of(s.name).failed = true;
+    });
+    page.on("response", (r) => {
+      const s = script(r.request());
+      if (!s) return;
+      if (r.status() >= 400) this.of(s.name).failed = true;
+      else this.of(s.name).loaded = true;
+    });
+  }
+  snapshot() {
+    return [...this.seen.values()].map((a) => ({ ...a }));
+  }
+};
+var SETTLE_MS = 4e3;
+async function consentVisit(ctx, url, opts) {
+  const page = await ctx.newPage();
+  const watch = new TagWatch();
+  const settle2 = opts.settleMs ?? SETTLE_MS;
+  try {
+    await watch.attach(ctx, page);
+    await page.goto(url, { waitUntil: "load", timeout: opts.timeoutMs });
+    await page.waitForTimeout(settle2);
+    const before = watch.snapshot();
+    const names = await page.evaluate(`(${String(readNotice)})()`);
+    if (!names) return { url, notice: null, before, after: before };
+    const index = names.findIndex(isAccept);
+    const selector = `[data-jourilo-consent="${Math.max(0, index)}"]`;
+    if (index < 0) return { url, notice: { selector, accept: null }, before, after: before };
+    await page.locator(selector).click({ timeout: 5e3 });
+    await page.waitForTimeout(settle2);
+    let after = watch.snapshot();
+    if (!after.some((a) => a.loaded || a.hits > 0)) {
+      await page.reload({ waitUntil: "load", timeout: opts.timeoutMs });
+      await page.waitForTimeout(settle2);
+      after = watch.snapshot();
+    }
+    return { url, notice: { selector, accept: names[index] ?? null }, before, after };
+  } finally {
+    await page.close().catch(() => void 0);
+  }
+}
+
 // src/audit/volatile.ts
 var MARK = "*";
 var END = String.raw`(?=$|[\s"'(),;:#?<>\]])`;
@@ -45176,25 +45298,25 @@ function loadDismissals(ws) {
   }
   return parsed;
 }
-function write(ws, list2) {
+function write(ws, list3) {
   ws.ensure();
-  writeFileSync5(file(ws), `${JSON.stringify(list2, null, 2)}
+  writeFileSync5(file(ws), `${JSON.stringify(list3, null, 2)}
 `);
 }
 function saveDismissal(ws, d) {
   write(ws, [...loadDismissals(ws).filter((x) => x.fingerprint !== d.fingerprint), d]);
 }
 function removeDismissal(ws, fingerprint) {
-  const list2 = loadDismissals(ws);
-  const rest = list2.filter((x) => x.fingerprint !== fingerprint);
-  if (rest.length === list2.length) return false;
+  const list3 = loadDismissals(ws);
+  const rest = list3.filter((x) => x.fingerprint !== fingerprint);
+  if (rest.length === list3.length) return false;
   write(ws, rest);
   return true;
 }
-function applyDismissals(findings, list2) {
-  const byFp = new Map(list2.map((d) => [d.fingerprint, d]));
+function applyDismissals(findings, list3) {
+  const byFp = new Map(list3.map((d) => [d.fingerprint, d]));
   const perPage = new Map(
-    list2.filter((d) => !d.pages?.length).map((d) => [`${d.ruleId}
+    list3.filter((d) => !d.pages?.length).map((d) => [`${d.ruleId}
 ${fingerprintPath(d.url)}`, d])
   );
   const fromPages = (f) => {
@@ -46567,7 +46689,7 @@ async function runJourney(browser, spec, opts) {
     observers.push(live);
     p.on("popup", (child) => openers.set(child, p));
     p.on("close", () => {
-      for (const list2 of [open, fresh]) if (list2.includes(p)) list2.splice(list2.indexOf(p), 1);
+      for (const list3 of [open, fresh]) if (list3.includes(p)) list3.splice(list3.indexOf(p), 1);
       if (current !== p) return;
       let o = openers.get(p) ?? null;
       while (o?.isClosed()) o = openers.get(o) ?? null;
@@ -47629,7 +47751,7 @@ function structureFindings(obs) {
   const out = [];
   const vp = obs.viewport.name;
   const shot = obs.screenshot ? { file: obs.screenshot } : {};
-  const ev = (list2, snippet) => list2.slice(0, 10).map((x, i) => ({
+  const ev = (list3, snippet) => list3.slice(0, 10).map((x, i) => ({
     type: "element",
     selector: x.selector,
     rect: x.rect,
@@ -48074,6 +48196,100 @@ function performanceFindings(obs) {
           }))
         ],
         occurrences: p.inventory.images.withoutDimensions
+      })
+    );
+  }
+  return out;
+}
+
+// src/audit/rules/measurement.ts
+var active = (tags) => tags.filter((t) => t.loaded || t.hits > 0);
+var list2 = (tags) => tags.map((t) => t.name).join(", ");
+function consentFindings(visit, viewport) {
+  const out = [];
+  const base2 = { category: "reliability", url: visit.url, viewport, provenance: "observed" };
+  const tagEvidence = (tags) => tags.map((t) => ({
+    type: "network",
+    snippet: `${t.name}: script ${t.loaded ? "loaded" : t.failed ? "failed" : "not seen"}, ${t.hits} report(s)`
+  }));
+  const early = visit.before.filter((t) => t.hits > 0);
+  if (visit.notice?.accept && early.length) {
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/tracking-before-consent",
+        title: "Visitors are measured before they answer the cookie notice",
+        kind: "defect",
+        severity: "moderate",
+        confidence: "high",
+        description: `The page asks for consent ("${visit.notice.accept}"), but ${list2(early)} reported the visit before any answer was given.`,
+        impact: "The question has no effect: whoever says no has been measured already.",
+        recommendation: "Load measurement tags only after the answer, or start them in a mode that sends nothing until then.",
+        standards: [],
+        evidence: tagEvidence(early),
+        occurrences: early.length,
+        reproduction: [
+          `Open ${visit.url} in a new private window with the network panel open.`,
+          `Do not answer the notice, and look for requests of ${list2(early)}.`
+        ]
+      })
+    );
+  }
+  const failed = visit.after.filter((t) => t.failed && !t.loaded);
+  if (failed.length) {
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/tracking-failed",
+        title: "A measurement tag does not load",
+        kind: "defect",
+        severity: "moderate",
+        confidence: "high",
+        description: `The page asks for ${list2(failed)}, but the script failed to load${visit.notice?.accept ? ", also after consent" : ""}.`,
+        impact: "Visits, sales and the result of advertising are not counted, and nobody notices.",
+        recommendation: "Correct the address or identifier of the tag, or remove it if it is no longer used.",
+        standards: [],
+        evidence: tagEvidence(failed),
+        occurrences: failed.length,
+        reproduction: [`Open ${visit.url}, accept the notice, and look for the failed script.`]
+      })
+    );
+  }
+  if (!visit.notice?.accept) return out;
+  const running = active(visit.after);
+  const silent = running.filter((t) => t.hits === 0 && t.name !== "Google Tag Manager");
+  if (!running.length && !failed.length) {
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/tracking-not-started",
+        title: "Needs manual review: nothing seems to be measured after consent",
+        kind: "needs-review",
+        severity: "minor",
+        confidence: "low",
+        description: `After "${visit.notice.accept}" and one reload, none of the measurement services Jourilo knows was seen. The site may use one it does not know, or measure on its server.`,
+        impact: "If a tag should be here, every visit since it stopped is missing from the statistics.",
+        recommendation: "Accept the notice yourself and check that your statistics show the visit.",
+        standards: [],
+        evidence: [{ type: "element", selector: visit.notice.selector, snippet: visit.notice.accept }],
+        occurrences: 1
+      })
+    );
+  } else if (silent.length && !running.some((t) => t.hits > 0)) {
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/tracking-silent",
+        title: "A measurement tag loads but reports nothing",
+        kind: "needs-review",
+        severity: "moderate",
+        confidence: "medium",
+        description: `${list2(silent)} loaded after consent, but sent no report in the seconds that followed.`,
+        impact: "A tag that loads looks right in every checklist, while the statistics stay empty.",
+        recommendation: 'Check the identifier of the tag and that consent is passed on to it (for Google: consent mode "granted").',
+        standards: [],
+        evidence: tagEvidence(silent),
+        occurrences: silent.length
       })
     );
   }
@@ -48543,6 +48759,38 @@ async function runAudit(ws, opts) {
         limitations.push(
           "Form validation was not tested: submitting forms on a public host requires --allow-submit (authorized test environments only)."
         );
+      }
+      const start = observations.find((o) => (o.status ?? 200) < 400);
+      if (opts.consent && !opts.inventoryOnly && start) {
+        halt();
+        progress({ phase: "consent", message: `  consent  ${start.url}`, url: start.url });
+        const ctx = await newContext(browser, start.viewport, {
+          runDir,
+          timeoutMs: opts.timeoutMs,
+          ...opts.locale ? { locale: opts.locale } : {},
+          ...storageState ? { storageState } : {},
+          ...browsing
+        });
+        const visit = consentVisit(ctx, start.finalUrl, { timeoutMs: opts.timeoutMs });
+        try {
+          const seen = await withinGrace(visit, signal, () => ctx.close());
+          formFindings.push(...consentFindings(seen, start.viewport.name));
+          if (!seen.notice)
+            limitations.push(
+              `No cookie notice was found on ${start.url}, so measurement after consent was not checked.`
+            );
+          else if (!seen.notice.accept)
+            limitations.push(
+              `The cookie notice on ${start.url} has no button that Jourilo reads as "accept".`
+            );
+        } catch (err) {
+          if (err instanceof AuditStopped) throw err;
+          limitations.push(
+            `Measurement after consent was not checked: ${err.message.split("\n")[0]}`
+          );
+        } finally {
+          await ctx.close().catch(() => void 0);
+        }
       }
     } catch (err) {
       if (err instanceof NameUnresolved) {
@@ -51283,6 +51531,26 @@ var RULE_TEXT_TR = {
     impact: "Ziyaret\xE7iler anlamayabilecekleri bir c\xFCmleyle kar\u015F\u0131la\u015F\u0131r; ekran okuyucular da onu yanl\u0131\u015F telaffuzla okur.",
     recommendation: 'Metni \xE7evirin. Bilerek ba\u015Fka dildeyse o dili \xF6\u011Fenin \xFCzerine yaz\u0131n (\xF6r. <span lang="en">).'
   },
+  "jourilo/tracking-before-consent": {
+    title: "Ziyaret\xE7iler \xE7erez kutusunu yan\u0131tlamadan \xF6l\xE7\xFCl\xFCyor",
+    impact: 'Sorunun bir etkisi kalmaz: "hay\u0131r" diyen ki\u015Fi zaten \xF6l\xE7\xFClm\xFC\u015Ft\xFCr.',
+    recommendation: "\xD6l\xE7\xFCm kodlar\u0131n\u0131 yaln\u0131zca yan\u0131ttan sonra y\xFCkleyin ya da o ana kadar hi\xE7bir \u015Fey g\xF6ndermeyen kipte ba\u015Flat\u0131n."
+  },
+  "jourilo/tracking-failed": {
+    title: "\xD6l\xE7\xFCm kodu y\xFCklenmiyor",
+    impact: "Ziyaretler, sat\u0131\u015Flar ve reklam\u0131n sonucu say\u0131lmaz, kimse de fark etmez.",
+    recommendation: "Kodun adresini ya da kimli\u011Fini d\xFCzeltin; art\u0131k kullan\u0131lm\u0131yorsa kald\u0131r\u0131n."
+  },
+  "jourilo/tracking-not-started": {
+    title: "Elle incelenmeli: izinden sonra hi\xE7bir \u015Fey \xF6l\xE7\xFClm\xFCyor g\xF6r\xFCn\xFCyor",
+    impact: "Burada bir \xF6l\xE7\xFCm kodu olmas\u0131 gerekiyorsa, durdu\u011Fu g\xFCnden beri b\xFCt\xFCn ziyaretler istatistiklerde eksiktir.",
+    recommendation: "\xC7erez kutusunu kendiniz kabul edin ve ziyaretin istatistiklerinizde g\xF6r\xFCnd\xFC\u011F\xFCn\xFC kontrol edin."
+  },
+  "jourilo/tracking-silent": {
+    title: "\xD6l\xE7\xFCm kodu y\xFCkleniyor ama hi\xE7bir \u015Fey bildirmiyor",
+    impact: "Y\xFCklenen kod her kontrol listesinde do\u011Fru g\xF6r\xFCn\xFCr, istatistikler ise bo\u015F kal\u0131r.",
+    recommendation: 'Kodun kimli\u011Fini ve iznin ona iletildi\u011Fini kontrol edin (Google i\xE7in: consent mode "granted").'
+  },
   "jourilo/input-purpose": {
     dynamic: ["recommendation"],
     title: "Ki\u015Fisel veri alanlar\u0131nda autocomplete yok",
@@ -51876,10 +52144,10 @@ ${unmet.length ? `<ul class="criteria" lang="en">${unmet.map((c) => `<li><span c
 }
 function lanesHtml(groups, run) {
   const lane = (k) => {
-    const list2 = groups.filter((g) => g.lead.kind === k);
+    const list3 = groups.filter((g) => g.lead.kind === k);
     const n = run.findings.filter((f) => f.kind === k).length;
     return `<div class="lane k-${k}"><div class="head"><h3>${T(`sec.${k}`)}</h3><span class="num">${n}</span></div><p>${T(`sec.${k}.hint`)}</p>
-${list2.length ? `<ul lang="en">${list2.reduce(
+${list3.length ? `<ul lang="en">${list3.reduce(
       (acc, g) => {
         const seen = acc.find((x) => x.g.lead.title === g.lead.title);
         if (seen) seen.n++;
@@ -51901,23 +52169,23 @@ ${n.escaped.length ? `<p class="poor"><strong>${T("net.escaped", { n: n.escaped.
 ${n.blocked.length ? `<p class="muted">${T("net.blocked")}</p><div class="tablewrap"><table><thead><tr><th>${T("th.host")}</th><th>${T("th.port")}</th><th>${T("th.reason")}</th></tr></thead><tbody>${n.blocked.map((b) => `<tr><td><code>${esc(b.host)}</code></td><td>${b.port}</td><td>${esc(b.reason)}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
 }
 function limitsHtml(run) {
-  const list2 = run.limitations.length ? `<ul lang="en">${run.limitations.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+  const list3 = run.limitations.length ? `<ul lang="en">${run.limitations.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
   return foldHtml(
     T("limits.title"),
     run.limitations.length,
-    `${list2}<h4>${T("limits.manual")}</h4><p class="muted">${T("limits.manual.hint")}</p><ul lang="en">${MANUAL_REVIEW.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+    `${list3}<h4>${T("limits.manual")}</h4><p class="muted">${T("limits.manual.hint")}</p><ul lang="en">${MANUAL_REVIEW.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
 ${networkHtml(run)}`,
     "h-limits"
   );
 }
 function dismissedHtml(run) {
-  const list2 = run.dismissed ?? [];
-  if (!list2.length) return "";
+  const list3 = run.dismissed ?? [];
+  if (!list3.length) return "";
   return foldHtml(
     T("dismissed.title"),
-    list2.length,
+    list3.length,
     `<p class="muted">${T("dismissed.hint")}</p>
-<ul class="plain">${list2.map((f) => {
+<ul class="plain">${list3.map((f) => {
       const d = f.dismissal;
       const who = d.by === "agent" ? "dismissed.by.agent" : "dismissed.by.user";
       return `<li><span lang="en">${esc(f.title)}</span> <code>${esc(pathname(f.url))}</code> <span class="muted">${T("fd.id")} <code>${esc(f.fingerprint)}</code></span><br>${T("dismissed.reason")}: <span lang="en">${esc(d.reason)}</span><br><span class="muted">${T(who, { date: d.at.slice(0, 10) })}</span></li>`;
@@ -51995,8 +52263,8 @@ function sparkline(values) {
 }
 function trendCell(values, digits, unit = "") {
   const last = values[values.length - 1] ?? null;
-  const list2 = values.map((v) => v === null ? "\u2013" : `${numText(v, digits)}${unit}`).join(", ");
-  return `<td>${sparkline(values)} <b>${last === null ? T("trend.noData") : `${numText(last, digits)}${unit}`}</b><span class="sr">. ${T("trend.series", { list: list2 })}</span></td>`;
+  const list3 = values.map((v) => v === null ? "\u2013" : `${numText(v, digits)}${unit}`).join(", ");
+  return `<td>${sparkline(values)} <b>${last === null ? T("trend.noData") : `${numText(last, digits)}${unit}`}</b><span class="sr">. ${T("trend.series", { list: list3 })}</span></td>`;
 }
 function trendHtml(t) {
   const rows = t.rows.filter((r) => r.points.length >= 2);
@@ -52192,10 +52460,10 @@ function renderHtml(run, cmp, history = []) {
   const sel = (f, label, options) => `<label>${T(label)}<select data-f="${f}">${opt("", "f.all")}${options}</select></label>`;
   const opt = (value, key) => `<option value="${esc(value)}" data-i18n="${key}">${esc(I18N.en[key])}</option>`;
   const kindSection = (k) => {
-    const list2 = groups.filter((g) => g.lead.kind === k);
-    if (!list2.length) return "";
+    const list3 = groups.filter((g) => g.lead.kind === k);
+    if (!list3.length) return "";
     return `<section class="kgroup" aria-labelledby="h-k-${k}"><header><h2 id="h-k-${k}">${T(`sec.${k}`)}</h2><p>${T(`sec.${k}.hint`)}</p></header>
-${list2.map((g) => groupHtml(run, g, status.get(g.lead.fingerprint))).join("\n")}</section>`;
+${list3.map((g) => groupHtml(run, g, status.get(g.lead.fingerprint))).join("\n")}</section>`;
   };
   const fixedGroups = cmp?.fixed.length ? groupFindings(cmp.fixed) : [];
   return `<!doctype html>
@@ -52329,19 +52597,19 @@ function renderMarkdown(run, cmp, limit = 25) {
   const sorted = [...run.findings].sort(
     (a, b) => severityRank(a.severity) - severityRank(b.severity) || b.occurrences - a.occurrences
   );
-  const section = (title, list2) => {
-    if (!list2.length) return;
+  const section = (title, list3) => {
+    if (!list3.length) return;
     lines.push(
       `## ${title}`,
       "",
       "| Severity | Finding | Page | Viewport | Basis | Id |",
       "|---|---|---|---|---|---|"
     );
-    for (const f of list2.slice(0, limit))
+    for (const f of list3.slice(0, limit))
       lines.push(
         `| ${f.severity} | ${md(f.title)}${f.occurrences > 1 ? ` (\xD7${f.occurrences})` : ""} | ${pageCell(f)} | ${f.viewport ?? ""} | ${f.provenance}/${f.confidence} | \`${f.fingerprint}\` |`
       );
-    if (list2.length > limit) lines.push(`| | \u2026 ${list2.length - limit} more in run.json | | | | |`);
+    if (list3.length > limit) lines.push(`| | \u2026 ${list3.length - limit} more in run.json | | | | |`);
     lines.push("");
   };
   section(
@@ -53494,6 +53762,7 @@ var AUDIT_OPTIONS = {
   sarif: { type: "boolean" },
   "no-forms": { type: "boolean" },
   "allow-submit": { type: "boolean" },
+  consent: { type: "boolean" },
   brand: { type: "string" },
   runs: { type: "string" },
   "fail-on": { type: "string" },
@@ -53605,6 +53874,7 @@ async function auditCommand(ctx, usage2, categories) {
       mode: repo ? "repository" : "website",
       forms: !flag(ctx, "no-forms"),
       allowSubmit: flag(ctx, "allow-submit"),
+      consent: flag(ctx, "consent"),
       onProgress: ctx.progress,
       signal: stop.signal
     };
@@ -53733,6 +54003,9 @@ var audit = {
   --deny-local         Refuse local targets (localhost, 127.0.0.1, [::1], *.localhost, *.test) (exit 3); a redirect or request to one is blocked by the network guard and listed in the limitations;
                        JOURILO_DENY_LOCAL=1 does the same. Not available with --browser webkit (exit 3). For hosted integrations; a directory target is still served
 ${networkOptionsHelp(23)}
+  --consent            One more visit that accepts the cookie notice on the first page and checks that measurement
+                       tags start only then, load and report; the reports are answered in the browser and never
+                       sent (only for sites you own or are authorized to test)
   --no-forms           Skip the form validation probe
                        (by default, on local hosts, an empty submission is simulated: nothing that sends data
                        leaves the browser, so no database is written; server-side feedback is reported as untested)
@@ -54544,9 +54817,9 @@ async function discoverRepository(root) {
     for (const d of deps)
       for (const s of DEP_SIGNALS) {
         if (s.group === "framework" || !s.dep.test(d)) continue;
-        const list2 = signals.get(s.group) ?? [];
-        if (!list2.some((x) => x.value === (s.label || d))) list2.push(fact(s.label || d, p));
-        signals.set(s.group, list2);
+        const list3 = signals.get(s.group) ?? [];
+        if (!list3.some((x) => x.value === (s.label || d))) list3.push(fact(s.label || d, p));
+        signals.set(s.group, list3);
       }
   }
   const composer = existsSync15(join21(root, "composer.json")) ? JSON.stringify(readJson2(join21(root, "composer.json"))?.require ?? {}) : "";
@@ -57134,6 +57407,31 @@ var RULES2 = [
     []
   ),
   rule("jourilo/failed-requests", "reliability", "defect", "varies", "First-party requests failed", []),
+  rule(
+    "jourilo/tracking-before-consent",
+    "reliability",
+    "defect",
+    "moderate",
+    "Visitors are measured before they answer the cookie notice",
+    []
+  ),
+  rule("jourilo/tracking-failed", "reliability", "defect", "moderate", "A measurement tag does not load", []),
+  rule(
+    "jourilo/tracking-not-started",
+    "reliability",
+    "needs-review",
+    "minor",
+    "Needs manual review: nothing seems to be measured after consent",
+    []
+  ),
+  rule(
+    "jourilo/tracking-silent",
+    "reliability",
+    "needs-review",
+    "moderate",
+    "A measurement tag loads but reports nothing",
+    []
+  ),
   rule("jourilo/failed-third-party", "reliability", "defect", "minor", "Third-party requests failed", []),
   rule(
     "jourilo/redirect-chain",
@@ -57308,15 +57606,15 @@ var rules = {
   async run(ctx) {
     if (ctx.positionals[0] !== "list")
       throw new JouriloError("USAGE", "Unknown or missing subcommand.", "Usage: jourilo rules list [--json]");
-    const list2 = allRules();
-    const w = (k) => Math.max(...list2.map((r) => r[k].length));
+    const list3 = allRules();
+    const w = (k) => Math.max(...list3.map((r) => r[k].length));
     const [wi, wc, ws, wk] = [w("id"), w("category"), w("severity"), w("kind")];
-    const text = list2.map(
+    const text = list3.map(
       (r) => `${r.id.padEnd(wi)}  ${r.category.padEnd(wc)}  ${r.severity.padEnd(ws)}  ${r.kind.padEnd(wk)}  ${r.title}`
     ).join("\n");
     return {
-      data: { jourilo: VERSION, axe: import_axe_core3.default.version, rules: list2 },
-      text: `${list2.length} rules (Jourilo ${VERSION}, axe-core ${import_axe_core3.default.version})
+      data: { jourilo: VERSION, axe: import_axe_core3.default.version, rules: list3 },
+      text: `${list3.length} rules (Jourilo ${VERSION}, axe-core ${import_axe_core3.default.version})
 
 ${text}`
     };
@@ -57343,23 +57641,23 @@ Options:
     if (sub)
       throw new JouriloError("USAGE", `Unknown runs subcommand: ${sub}.`, "Usage: jourilo runs [trend]");
     if (str(ctx, "target")) throw new JouriloError("USAGE", "--target applies to `jourilo runs trend`.");
-    const list2 = ctx.ws.listRuns();
+    const list3 = ctx.ws.listRuns();
     return {
-      data: list2,
-      text: list2.length ? list2.map((r) => `${r.id}  ${String(r.findings).padStart(4)} findings  ${r.target}`).join("\n") : `No runs in ${ctx.ws.runsDir}.`
+      data: list3,
+      text: list3.length ? list3.map((r) => `${r.id}  ${String(r.findings).padStart(4)} findings  ${r.target}`).join("\n") : `No runs in ${ctx.ws.runsDir}.`
     };
   }
 };
 async function runsTrend(ctx) {
-  const list2 = ctx.ws.listRuns({ trend: true });
-  const target = str(ctx, "target") ?? list2[list2.length - 1]?.target;
+  const list3 = ctx.ws.listRuns({ trend: true });
+  const target = str(ctx, "target") ?? list3[list3.length - 1]?.target;
   if (!target)
     return {
       data: { target: null, rows: [], used: 0, skipped: 0, pageSetChanged: false },
       text: `No runs in ${ctx.ws.runsDir}.`
     };
   const t = trendReport(
-    list2.flatMap((r) => r.trend ? [r.trend] : []),
+    list3.flatMap((r) => r.trend ? [r.trend] : []),
     { target }
   );
   const lines = [

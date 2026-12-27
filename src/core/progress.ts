@@ -9,6 +9,7 @@ export type ProgressPhase =
   | 'capture'
   | 'metrics'
   | 'forms'
+  | 'consent'
   | 'rules'
   | 'report';
 
