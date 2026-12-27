@@ -44907,6 +44907,7 @@ var readControls = (cap) => {
     if (el instanceof HTMLButtonElement && el.form && el.type !== "button") continue;
     const name = (el.getAttribute("aria-label") || el.innerText || el.title || "").replace(/\s+/g, " ").trim();
     if (!name || names.has(name)) continue;
+    if (cookie.test(name) || cookie.test(el.cloneNode(false).outerHTML)) continue;
     names.add(name);
     const r = box(el);
     out.push({
@@ -44949,6 +44950,36 @@ var startWatching = () => {
   };
   w.__tried = state;
 };
+var reachable = (el) => {
+  const r = el.getBoundingClientRect();
+  const at = (fx, fy) => {
+    const x = r.left + r.width * fx;
+    const y = r.top + r.height * fy;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
+    let hit = document.elementFromPoint(x, y);
+    while (hit?.shadowRoot) {
+      const inner = hit.shadowRoot.elementFromPoint(x, y);
+      if (!inner || inner === hit) break;
+      hit = inner;
+    }
+    return hit;
+  };
+  const steps = [0.5, 0.1, 0.9, 0.3, 0.7];
+  for (const fy of steps)
+    for (const fx of steps) {
+      const hit = at(fx, fy);
+      if (hit && (el === hit || el.contains(hit))) return { x: r.width * fx, y: r.height * fy };
+    }
+  const top = at(0.5, 0.5);
+  if (!top) return null;
+  let notice = false;
+  for (let e = top; e && e !== document.body; e = e.parentElement) {
+    const text = e.innerText ?? "";
+    if (/fixed|sticky/.test(getComputedStyle(e).position) && /cookie|çerez|galletas|consent/iu.test(text))
+      notice = true;
+  }
+  return { by: top.cloneNode(false).outerHTML.slice(0, 160), notice };
+};
 var readChanges = "(window.__tried ? window.__tried.n : -1)";
 var shot = (page) => asJourilo(
   page,
@@ -44963,25 +44994,28 @@ async function press(page, control) {
   const onDialog = (d) => void d.dismiss().catch(() => void 0);
   try {
     await control.scrollIntoViewIfNeeded({ timeout: 2e3 });
-    await control.hover({ timeout: 2500 });
     await page.waitForTimeout(250);
+    const spot = await control.evaluate(reachable);
+    if (!spot) return { result: "unclear" };
+    if ("by" in spot) return spot.notice ? { result: "unclear" } : { result: "covered", by: spot.by };
+    const position = { x: spot.x, y: spot.y };
     await page.evaluate(`(${String(startWatching)})()`);
+    await control.hover({ position, timeout: 2500 });
     await page.waitForTimeout(REACT_MS);
     if (await page.evaluate(readChanges) !== 0) return { result: "unclear" };
     const before = await shot(page);
     await page.evaluate(`(${String(startWatching)})()`);
     for (const e of events) page.on(e, signal);
     page.on("dialog", onDialog);
-    await control.click({ timeout: 2500, noWaitAfter: true });
+    await control.click({ position, timeout: 2500, noWaitAfter: true });
     await page.waitForTimeout(REACT_MS);
     const changes = await page.evaluate(readChanges).catch(() => 1);
     if (signals > 0 || changes > 1 || changes < 0) return { result: "reacted" };
     const after = await shot(page);
     if (!before || !after) return { result: "unclear" };
     return { result: before.equals(after) ? "dead" : "reacted" };
-  } catch (err) {
-    const by = err.message.match(/(<[^\n]+?>)[^\n]* intercepts pointer events/)?.[1];
-    return by ? { result: "covered", by: by.slice(0, 160) } : { result: "unclear" };
+  } catch {
+    return { result: "unclear" };
   } finally {
     for (const e of events) page.off(e, signal);
     page.off("dialog", onDialog);
@@ -45021,9 +45055,9 @@ async function trySearch(page, field, load) {
   return out;
 }
 async function tryPage(page, url, opts) {
-  const load = async () => {
+  const load = async (settleMs = 1500) => {
     await page.goto(url, { waitUntil: "load", timeout: opts.timeoutMs });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(settleMs);
   };
   const result = { url, pressed: 0, dead: [], covered: [], search: null };
   await load();
@@ -45036,7 +45070,7 @@ async function tryPage(page, url, opts) {
     if (first.result === "unclear") continue;
     result.pressed++;
     if (first.result === "reacted") continue;
-    await load();
+    await load(4e3);
     const second = await press(page, page.locator(c.selector).first());
     fresh = false;
     if (first.result === "dead" && second.result === "dead") result.dead.push(c);

@@ -81,6 +81,8 @@ const readControls = (cap: number) => {
       .replace(/\s+/g, ' ')
       .trim();
     if (!name || names.has(name)) continue;
+    // "Cookie settings" opens the notice, which a first visit shows already.
+    if (cookie.test(name) || cookie.test((el.cloneNode(false) as Element).outerHTML)) continue;
     names.add(name);
     const r = box(el);
     out.push({
@@ -125,6 +127,40 @@ const startWatching = () => {
   };
   w.__tried = state;
 };
+/**
+ * In the page: where the pointer reaches the control, as an offset in it, else what lies on top at its middle. Cards that
+ * overlap like a fan cover each other's middle and are still pressed at the edge that shows.
+ */
+const reachable = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  const at = (fx: number, fy: number) => {
+    const x = r.left + r.width * fx;
+    const y = r.top + r.height * fy;
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
+    let hit = document.elementFromPoint(x, y);
+    while (hit?.shadowRoot) {
+      const inner = hit.shadowRoot.elementFromPoint(x, y);
+      if (!inner || inner === hit) break;
+      hit = inner;
+    }
+    return hit;
+  };
+  const steps = [0.5, 0.1, 0.9, 0.3, 0.7];
+  for (const fy of steps)
+    for (const fx of steps) {
+      const hit = at(fx, fy);
+      if (hit && (el === hit || el.contains(hit))) return { x: r.width * fx, y: r.height * fy };
+    }
+  const top = at(0.5, 0.5);
+  if (!top) return null;
+  let notice = false;
+  for (let e: Element | null = top; e && e !== document.body; e = e.parentElement) {
+    const text = (e as HTMLElement).innerText ?? '';
+    if (/fixed|sticky/.test(getComputedStyle(e).position) && /cookie|çerez|galletas|consent/iu.test(text))
+      notice = true;
+  }
+  return { by: (top.cloneNode(false) as Element).outerHTML.slice(0, 160), notice };
+};
 const readChanges = '(window.__tried ? window.__tried.n : -1)';
 
 const shot = (page: Page) =>
@@ -143,18 +179,24 @@ async function press(page: Page, control: Locator): Promise<Press> {
   const onDialog = (d: { dismiss(): Promise<void> }) => void d.dismiss().catch(() => undefined);
   try {
     await control.scrollIntoViewIfNeeded({ timeout: 2000 });
-    // The pointer rests on the control first, so hover styles are part of the picture before the press.
-    await control.hover({ timeout: 2500 });
     await page.waitForTimeout(250);
+    const spot = await control.evaluate(reachable);
+    if (!spot) return { result: 'unclear' };
+    // A cookie notice lies over the page only until it is answered.
+    if ('by' in spot) return spot.notice ? { result: 'unclear' } : { result: 'covered', by: spot.by! };
+    const position = { x: spot.x!, y: spot.y! };
     await page.evaluate(`(${String(startWatching)})()`);
+    // The pointer rests on the control first, so hover styles are part of the picture before the press. A tab that
+    // opens under the pointer has answered already, and a page that changes by itself (a ticker, a video) cannot be
+    // read this way: neither is called dead.
+    await control.hover({ position, timeout: 2500 });
     await page.waitForTimeout(REACT_MS);
-    // A page that changes by itself (a ticker, a video) cannot be read this way.
     if ((await page.evaluate(readChanges)) !== 0) return { result: 'unclear' };
     const before = await shot(page);
     await page.evaluate(`(${String(startWatching)})()`);
     for (const e of events) page.on(e as 'request', signal);
     page.on('dialog', onDialog);
-    await control.click({ timeout: 2500, noWaitAfter: true });
+    await control.click({ position, timeout: 2500, noWaitAfter: true });
     await page.waitForTimeout(REACT_MS);
     const changes = (await page.evaluate(readChanges).catch(() => 1)) as number;
     // Focus lands on the control itself; that alone is not an answer.
@@ -162,9 +204,8 @@ async function press(page: Page, control: Locator): Promise<Press> {
     const after = await shot(page);
     if (!before || !after) return { result: 'unclear' };
     return { result: before.equals(after) ? 'dead' : 'reacted' };
-  } catch (err) {
-    const by = (err as Error).message.match(/(<[^\n]+?>)[^\n]* intercepts pointer events/)?.[1];
-    return by ? { result: 'covered', by: by.slice(0, 160) } : { result: 'unclear' };
+  } catch {
+    return { result: 'unclear' };
   } finally {
     for (const e of events) page.off(e as 'request', signal);
     page.off('dialog', onDialog);
@@ -219,10 +260,10 @@ export async function tryPage(
   url: string,
   opts: { timeoutMs: number; search: { selector: string; word: string } | null; cap?: number },
 ): Promise<TryResult> {
-  const load = async () => {
+  // Scripts attach their handlers after the page has loaded.
+  const load = async (settleMs = 1500) => {
     await page.goto(url, { waitUntil: 'load', timeout: opts.timeoutMs });
-    // Scripts attach their handlers after the page has loaded.
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(settleMs);
   };
   const result: TryResult = { url, pressed: 0, dead: [], covered: [], search: null };
   await load();
@@ -239,7 +280,8 @@ export async function tryPage(
     if (first.result === 'unclear') continue;
     result.pressed++;
     if (first.result === 'reacted') continue;
-    await load();
+    // The second look gives a slow page more time before anything is held against it.
+    await load(4000);
     const second = await press(page, page.locator(c.selector).first());
     fresh = false;
     if (first.result === 'dead' && second.result === 'dead') result.dead.push(c);
