@@ -57,6 +57,7 @@ const audit = async (page: string) => {
 
 it.each([
   ['right', []],
+  ['own', []],
   ['early', ['jourilo/tracking-before-consent']],
   ['silent', ['jourilo/tracking-silent']],
   ['broken', ['jourilo/tracking-failed']],

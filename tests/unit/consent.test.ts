@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { consentFindings } from '../../src/audit/rules/measurement.js';
-import { type ConsentVisit, isAccept, TAG_SERVICES } from '../../src/browser/consent-visit.js';
+import {
+  type ConsentVisit,
+  isAccept,
+  OWN_MEASUREMENT,
+  TAG_SERVICES,
+} from '../../src/browser/consent-visit.js';
 
 const visit = (over: Partial<ConsentVisit>): ConsentVisit => ({
   url: 'https://shop.example/',
@@ -61,6 +66,15 @@ describe('measurement around consent', () => {
     expect(rules(visit({ after: [tag(false, 0, true)] }))).toEqual(['jourilo/tracking-failed']);
     expect(rules(visit({ after: [tag(true, 0)] }))).toEqual(['jourilo/tracking-silent']);
     expect(rules(visit({}))).toEqual(['jourilo/tracking-not-started']);
+  });
+  it('accepts measurement the site runs itself, and counting without cookies at any time', () => {
+    const own = { name: OWN_MEASUREMENT, loaded: false, hits: 2, failed: false };
+    expect(rules(visit({ after: [own] }))).toEqual([]);
+    const anonymous = { ...tag(true, 1), name: 'Cloudflare Web Analytics', anonymous: true as const };
+    expect(rules(visit({ before: [anonymous], after: [anonymous, own] }))).toEqual([]);
+    expect(rules(visit({ before: [anonymous], after: [anonymous] }))).toEqual([
+      'jourilo/tracking-not-started',
+    ]);
   });
   it('claims nothing about consent without a notice to answer', () => {
     expect(rules(visit({ notice: null, before: [tag(true, 1)], after: [tag(true, 1)] }))).toEqual([]);

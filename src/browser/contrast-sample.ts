@@ -23,7 +23,12 @@ export const SAMPLED_REASONS = new Set([
   'pseudoContent',
   'elmPartiallyObscured',
   'elmPartiallyObscuring',
+  'shortTextContent',
+  'nonBmp',
 ]);
+
+/** An arrow or a single sign may be decoration: a pass settles it, a failure is for a person to weigh. */
+export const SIGN_REASONS = new Set(['shortTextContent', 'nonBmp']);
 
 /** At most this many nodes are sampled per capture. */
 export const CONTRAST_SAMPLE_CAP = 30;
@@ -306,7 +311,9 @@ export async function sampleNodes(
     }
     sampled++;
     const s = await sample(page, n.target);
-    if (s) n.contrast = s;
+    if (!s) continue;
+    const minimum = s.large ? 3 : 4.5;
+    if (s.worst >= minimum || !SIGN_REASONS.has(String(n.data?.messageKey))) n.contrast = s;
   }
   return { sampled, overBudget };
 }

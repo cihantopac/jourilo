@@ -11618,7 +11618,7 @@ var require_axe = __commonJS({
               return tryColor(c4, options);
             });
           }
-          var _options$cssProperty = options.cssProperty, cssProperty = _options$cssProperty === void 0 ? "background-color" : _options$cssProperty, element = options.element, getColorOptions = _objectWithoutProperties(options, _excluded);
+          var _options$cssProperty = options.cssProperty, cssProperty = _options$cssProperty === void 0 ? "background-color" : _options$cssProperty, element2 = options.element, getColorOptions = _objectWithoutProperties(options, _excluded);
           var error = null;
           try {
             return getColor(color2, getColorOptions);
@@ -11626,15 +11626,15 @@ var require_axe = __commonJS({
             error = e;
           }
           var CSS2 = globalThis.CSS, getComputedStyle2 = globalThis.getComputedStyle;
-          if (_isString(color2) && element && CSS2 && getComputedStyle2) {
+          if (_isString(color2) && element2 && CSS2 && getComputedStyle2) {
             if (CSS2.supports(cssProperty, color2)) {
-              var previousValue = element.style[cssProperty];
+              var previousValue = element2.style[cssProperty];
               if (color2 !== previousValue) {
-                element.style[cssProperty] = color2;
+                element2.style[cssProperty] = color2;
               }
-              var computedColor = getComputedStyle2(element).getPropertyValue(cssProperty);
+              var computedColor = getComputedStyle2(element2).getPropertyValue(cssProperty);
               if (color2 !== previousValue) {
-                element.style[cssProperty] = previousValue;
+                element2.style[cssProperty] = previousValue;
               }
               if (computedColor !== color2) {
                 try {
@@ -15543,16 +15543,16 @@ var require_axe = __commonJS({
             } while (sibling);
           }
           if (node.nodeType === 1) {
-            var element = {};
-            element.str = node.nodeName.toLowerCase();
+            var element2 = {};
+            element2.str = node.nodeName.toLowerCase();
             var _id = node.getAttribute && escape_selector_default(node.getAttribute("id"));
             if (_id && node.ownerDocument.querySelectorAll("#" + _id).length === 1) {
-              element.id = node.getAttribute("id");
+              element2.id = node.getAttribute("id");
             }
             if (count > 1) {
-              element.count = count;
+              element2.count = count;
             }
-            path2.push(element);
+            path2.push(element2);
           }
           return path2;
         }
@@ -15624,10 +15624,10 @@ var require_axe = __commonJS({
           }
           return deepStr;
         }
-        function getOuterHtml(element) {
-          var source = element.outerHTML;
+        function getOuterHtml(element2) {
+          var source = element2.outerHTML;
           if (!source && typeof window2.XMLSerializer === "function") {
-            source = new window2.XMLSerializer().serializeToString(element);
+            source = new window2.XMLSerializer().serializeToString(element2);
           }
           return source || "";
         }
@@ -17084,11 +17084,11 @@ var require_axe = __commonJS({
           return Array.from(root.querySelectorAll(elm + "[" + attr + "=" + escapedValue + "]"));
         }
         var find_elms_in_context_default = findElmsInContext;
-        function findUpVirtual(element, target) {
+        function findUpVirtual(element2, target) {
           var parent;
-          parent = element.actualNode;
-          if (!element.shadowId && typeof element.actualNode.closest === "function") {
-            var match = element.actualNode.closest(target);
+          parent = element2.actualNode;
+          if (!element2.shadowId && typeof element2.actualNode.closest === "function") {
+            var match = element2.actualNode.closest(target);
             if (match) {
               return match;
             }
@@ -17109,8 +17109,8 @@ var require_axe = __commonJS({
           return parent;
         }
         var find_up_virtual_default = findUpVirtual;
-        function findUp(element, target) {
-          return find_up_virtual_default(get_node_from_tree_default(element), target);
+        function findUp(element2, target) {
+          return find_up_virtual_default(get_node_from_tree_default(element2), target);
         }
         var find_up_default = findUp;
         function _rectsOverlap(rect1, rect2) {
@@ -19444,11 +19444,11 @@ var require_axe = __commonJS({
         }, {
           primitive: true
         });
-        function getComposedParent(element) {
-          if (element.assignedSlot) {
-            return getComposedParent(element.assignedSlot);
-          } else if (element.parentNode) {
-            var parentNode = element.parentNode;
+        function getComposedParent(element2) {
+          if (element2.assignedSlot) {
+            return getComposedParent(element2.assignedSlot);
+          } else if (element2.parentNode) {
+            var parentNode = element2.parentNode;
             if (parentNode.nodeType === 1) {
               return parentNode;
             } else if (parentNode.host) {
@@ -19458,25 +19458,25 @@ var require_axe = __commonJS({
           return null;
         }
         var get_composed_parent_default = getComposedParent;
-        function getScrollOffset(element) {
-          if (!element.nodeType && element.document) {
-            element = element.document;
+        function getScrollOffset(element2) {
+          if (!element2.nodeType && element2.document) {
+            element2 = element2.document;
           }
-          if (element.nodeType === 9) {
-            var docElement = element.documentElement, body = element.body;
+          if (element2.nodeType === 9) {
+            var docElement = element2.documentElement, body = element2.body;
             return {
               left: docElement && docElement.scrollLeft || body && body.scrollLeft || 0,
               top: docElement && docElement.scrollTop || body && body.scrollTop || 0
             };
           }
           return {
-            left: element.scrollLeft,
-            top: element.scrollTop
+            left: element2.scrollLeft,
+            top: element2.scrollTop
           };
         }
         var get_scroll_offset_default = getScrollOffset;
-        function getElementCoordinates(element) {
-          var scrollOffset = get_scroll_offset_default(document2), xOffset = scrollOffset.left, yOffset = scrollOffset.top, coords2 = element.getBoundingClientRect();
+        function getElementCoordinates(element2) {
+          var scrollOffset = get_scroll_offset_default(document2), xOffset = scrollOffset.left, yOffset = scrollOffset.top, coords2 = element2.getBoundingClientRect();
           return {
             top: coords2.top + yOffset,
             right: coords2.right + xOffset,
@@ -19536,25 +19536,25 @@ var require_axe = __commonJS({
         }, {
           primitive: true
         });
-        function noParentScrolled(element, offset) {
-          element = get_composed_parent_default(element);
-          while (element && element.nodeName.toLowerCase() !== "html") {
-            if (element.scrollTop) {
-              offset += element.scrollTop;
+        function noParentScrolled(element2, offset) {
+          element2 = get_composed_parent_default(element2);
+          while (element2 && element2.nodeName.toLowerCase() !== "html") {
+            if (element2.scrollTop) {
+              offset += element2.scrollTop;
               if (offset >= 0) {
                 return false;
               }
             }
-            element = get_composed_parent_default(element);
+            element2 = get_composed_parent_default(element2);
           }
           return true;
         }
-        function isOffscreen(element) {
+        function isOffscreen(element2) {
           var _ref63 = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {}, isAncestor = _ref63.isAncestor;
           if (isAncestor) {
             return false;
           }
-          var _nodeLookup4 = _nodeLookup(element), domNode = _nodeLookup4.domNode;
+          var _nodeLookup4 = _nodeLookup(element2), domNode = _nodeLookup4.domNode;
           if (!domNode) {
             return void 0;
           }
@@ -20699,9 +20699,9 @@ var require_axe = __commonJS({
           }
           return false;
         }
-        function arialabelledbyText(element) {
+        function arialabelledbyText(element2) {
           var context = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
-          var _nodeLookup11 = _nodeLookup(element), vNode = _nodeLookup11.vNode;
+          var _nodeLookup11 = _nodeLookup(element2), vNode = _nodeLookup11.vNode;
           if ((vNode === null || vNode === void 0 ? void 0 : vNode.props.nodeType) !== 1) {
             return "";
           }
@@ -20724,8 +20724,8 @@ var require_axe = __commonJS({
           }, "");
         }
         var arialabelledby_text_default = arialabelledbyText;
-        function _arialabelText(element) {
-          var _nodeLookup12 = _nodeLookup(element), vNode = _nodeLookup12.vNode;
+        function _arialabelText(element2) {
+          var _nodeLookup12 = _nodeLookup(element2), vNode = _nodeLookup12.vNode;
           if ((vNode === null || vNode === void 0 ? void 0 : vNode.props.nodeType) !== 1) {
             return "";
           }
@@ -20893,8 +20893,8 @@ var require_axe = __commonJS({
           }
           return "auto";
         }
-        function isColumnHeader(element) {
-          return ["col", "auto"].indexOf(_getScope(element)) !== -1;
+        function isColumnHeader(element2) {
+          return ["col", "auto"].indexOf(_getScope(element2)) !== -1;
         }
         var is_column_header_default = isColumnHeader;
         function isRowHeader(cell) {
@@ -21562,11 +21562,11 @@ var require_axe = __commonJS({
           }
           return false;
         }
-        function visibleVirtual(element, screenReader, noRecursing) {
+        function visibleVirtual(element2, screenReader, noRecursing) {
           var options = arguments.length > 3 && arguments[3] !== void 0 ? arguments[3] : {};
-          var _nodeLookup17 = _nodeLookup(element), vNode = _nodeLookup17.vNode;
+          var _nodeLookup17 = _nodeLookup(element2), vNode = _nodeLookup17.vNode;
           var visibleMethod = screenReader ? _isVisibleToScreenReaders : _isVisibleOnScreen;
-          var visible2 = !element.actualNode || element.actualNode && visibleMethod(element);
+          var visible2 = !element2.actualNode || element2.actualNode && visibleMethod(element2);
           var ignoreIconLigature = options.ignoreIconLigature, pixelThreshold = options.pixelThreshold, occurrenceThreshold = options.occurrenceThreshold, skipSanitize = options.skipSanitize;
           var result = vNode.children.map(function(child) {
             var _child$props = child.props, nodeType = _child$props.nodeType, nodeValue = _child$props.nodeValue, nodeName2 = _child$props.nodeName;
@@ -21764,8 +21764,8 @@ var require_axe = __commonJS({
           return contentText + contentTextAdd;
         }
         var subtree_text_default = subtreeText;
-        function accessibleText(element, context) {
-          var virtualNode = get_node_from_tree_default(element);
+        function accessibleText(element2, context) {
+          var virtualNode = get_node_from_tree_default(element2);
           return _accessibleTextVirtual(virtualNode, context);
         }
         var accessible_text_default = accessibleText;
@@ -22080,9 +22080,9 @@ var require_axe = __commonJS({
           return null;
         }
         var label_virtual_default = labelVirtual;
-        function visible(element, screenReader, noRecursing) {
-          element = get_node_from_tree_default(element);
-          return visible_virtual_default(element, screenReader, noRecursing);
+        function visible(element2, screenReader, noRecursing) {
+          element2 = get_node_from_tree_default(element2);
+          return visible_virtual_default(element2, screenReader, noRecursing);
         }
         var visible_default = visible;
         function labelVirtual2(virtualNode) {
@@ -22565,8 +22565,8 @@ var require_axe = __commonJS({
           }
           return false;
         }
-        function isNode(element) {
-          return element instanceof window2.Node;
+        function isNode(element2) {
+          return element2 instanceof window2.Node;
         }
         var is_node_default = isNode;
         var cacheKey = "color.incompleteData";
@@ -22858,15 +22858,15 @@ var require_axe = __commonJS({
         function _isSeparateTarget(vNode, vOther) {
           return get_role_type_default(vOther) === "widget" && _isFocusable(vOther) && !_hasSameDestination(vNode, vOther);
         }
-        function _isSkipLink(element) {
-          if (!element.href) {
+        function _isSkipLink(element2) {
+          if (!element2.href) {
             return false;
           }
           var firstPageLink = cache_default.get("firstPageLink", generateFirstPageLink);
           if (!firstPageLink) {
             return true;
           }
-          return element.compareDocumentPosition(firstPageLink.actualNode) === element.DOCUMENT_POSITION_FOLLOWING;
+          return element2.compareDocumentPosition(firstPageLink.actualNode) === element2.DOCUMENT_POSITION_FOLLOWING;
         }
         function generateFirstPageLink() {
           var firstPageLink;
@@ -24571,9 +24571,9 @@ var require_axe = __commonJS({
             return document2.msElementsFromPoint;
           }
           var usePointer = (function() {
-            var element = document2.createElement("x");
-            element.style.cssText = "pointer-events:auto";
-            return element.style.pointerEvents === "auto";
+            var element2 = document2.createElement("x");
+            element2.style.cssText = "pointer-events:auto";
+            return element2.style.pointerEvents === "auto";
           })();
           var cssProp = usePointer ? "pointer-events" : "visibility";
           var cssDisableVal = usePointer ? "none" : "hidden";
@@ -25018,32 +25018,32 @@ var require_axe = __commonJS({
           }
         }
         var rule_should_run_default = ruleShouldRun;
-        function _filterHtmlAttrs(element, filterAttrs) {
+        function _filterHtmlAttrs(element2, filterAttrs) {
           if (!filterAttrs) {
-            return element;
+            return element2;
           }
-          var node = element.cloneNode(false);
+          var node = element2.cloneNode(false);
           var attributes2 = get_node_attributes_default(node);
           if (node.nodeType === 1) {
             var outerHTML = node.outerHTML;
             node = cache_default.get(outerHTML, function() {
-              return setNodeAttributes(node, attributes2, element, filterAttrs);
+              return setNodeAttributes(node, attributes2, element2, filterAttrs);
             });
           } else {
-            node = setNodeAttributes(node, attributes2, element, filterAttrs);
+            node = setNodeAttributes(node, attributes2, element2, filterAttrs);
           }
-          Array.from(element.childNodes).forEach(function(child) {
+          Array.from(element2.childNodes).forEach(function(child) {
             node.appendChild(_filterHtmlAttrs(child, filterAttrs));
           });
           return node;
         }
-        function setNodeAttributes(node, attributes2, element, filterAttrs) {
+        function setNodeAttributes(node, attributes2, element2, filterAttrs) {
           if (!attributes2) {
             return node;
           }
           node = document2.createElement(node.nodeName);
           Array.from(attributes2).forEach(function(attr) {
-            if (!attributeMatches(element, attr.name, filterAttrs)) {
+            if (!attributeMatches(element2, attr.name, filterAttrs)) {
               node.setAttribute(attr.name, attr.value);
             }
           });
@@ -29174,8 +29174,8 @@ var require_axe = __commonJS({
                 return;
               }
               var rectA = rectStack[index - 1], rectB = rectStack[index];
-              isSame = rectA.every(function(element, elementIndex) {
-                return element === rectB[elementIndex];
+              isSame = rectA.every(function(element2, elementIndex) {
+                return element2 === rectB[elementIndex];
               }) || boundingStack.includes(elm);
             });
             if (!isSame) {
@@ -32233,19 +32233,19 @@ var require_axe = __commonJS({
           }
           return reqContext;
         }
-        function getAriaOwners(element) {
+        function getAriaOwners(element2) {
           var owners = [];
           var o = null;
-          while (element) {
-            if (element.getAttribute("id")) {
-              var _id7 = escape_selector_default(element.getAttribute("id"));
-              var doc = get_root_node_default2(element);
+          while (element2) {
+            if (element2.getAttribute("id")) {
+              var _id7 = escape_selector_default(element2.getAttribute("id"));
+              var doc = get_root_node_default2(element2);
               o = doc.querySelector("[aria-owns~=".concat(_id7, "]"));
               if (o) {
                 owners.push(o);
               }
             }
-            element = element.parentElement;
+            element2 = element2.parentElement;
           }
           return owners.length ? owners : null;
         }
@@ -33788,8 +33788,8 @@ var require_axe = __commonJS({
             if (options.performanceTimer) {
               performance_timer_default.mark(markHiddenStart);
             }
-            elements = elements.filter(function(element) {
-              return _isVisibleToScreenReaders(element);
+            elements = elements.filter(function(element2) {
+              return _isVisibleToScreenReaders(element2);
             });
             if (options.performanceTimer) {
               performance_timer_default.mark(markHiddenEnd);
@@ -42220,8 +42220,11 @@ var SAMPLED_REASONS = /* @__PURE__ */ new Set([
   "imgNode",
   "pseudoContent",
   "elmPartiallyObscured",
-  "elmPartiallyObscuring"
+  "elmPartiallyObscuring",
+  "shortTextContent",
+  "nonBmp"
 ]);
+var SIGN_REASONS = /* @__PURE__ */ new Set(["shortTextContent", "nonBmp"]);
 var CONTRAST_SAMPLE_CAP = 30;
 var CONTRAST_BUDGET_MS = 15e3;
 var MAX_DEVICE_PIXELS = 4e6;
@@ -42413,7 +42416,9 @@ async function sampleNodes(page, nodes, opts = {}) {
     }
     sampled++;
     const s = await sample(page, n.target);
-    if (s) n.contrast = s;
+    if (!s) continue;
+    const minimum = s.large ? 3 : 4.5;
+    if (s.worst >= minimum || !SIGN_REASONS.has(String(n.data?.messageKey))) n.contrast = s;
   }
   return { sampled, overBudget };
 }
@@ -44094,14 +44099,14 @@ async function checkMenus(page, out) {
       await page.waitForTimeout(120);
       cur = await read3() ?? cur;
     }
-    const press = async (key) => {
+    const press2 = async (key) => {
       await page.keyboard.press(key);
       await page.waitForTimeout(120);
       return read3();
     };
     const p0 = cur.pos;
-    const afterDown = await press("ArrowDown");
-    const afterUp = await press("ArrowUp");
+    const afterDown = await press2("ArrowDown");
+    const afterUp = await press2("ArrowUp");
     const downMoved = !!afterDown?.open && afterDown.pos !== p0 && afterDown.pos >= 0;
     const upMoved = !!afterUp?.open && afterUp.pos !== (afterDown?.pos ?? p0) && afterUp.pos >= 0;
     if (!downMoved && !upMoved)
@@ -44110,8 +44115,8 @@ async function checkMenus(page, out) {
         `ArrowDown and ArrowUp do not move focus between the ${opened.items} menu items.`,
         [...open, "Press ArrowDown and ArrowUp: focus does not move to another menu item."]
       );
-    const home = await press("Home");
-    const end = await press("End");
+    const home = await press2("Home");
+    const end = await press2("End");
     const homeOk = home?.pos === 0;
     const endOk = end?.pos === last;
     if (!homeOk || !endOk)
@@ -44737,7 +44742,18 @@ var TAG_SERVICES = [
   },
   { name: "Yandex Metrica", script: /mc\.yandex\.\w+\/metrika/, hit: /mc\.yandex\.\w+\/(watch|webvisor)/ },
   { name: "Matomo", script: /\/(matomo|piwik)\.js/, hit: /\/(matomo|piwik)\.php/ },
-  { name: "Plausible", script: /plausible\.io\/js/, hit: /plausible\.io\/api\/event/ },
+  {
+    name: "Plausible",
+    script: /plausible\.io\/js/,
+    hit: /plausible\.io\/api\/event/,
+    anonymous: true
+  },
+  {
+    name: "Cloudflare Web Analytics",
+    script: /static\.cloudflareinsights\.com\/beacon/,
+    hit: /\/cdn-cgi\/rum\b/,
+    anonymous: true
+  },
   {
     name: "PostHog",
     script: /posthog\.com\/static/,
@@ -44746,6 +44762,7 @@ var TAG_SERVICES = [
   { name: "Mixpanel", script: /mxpnl\.com/, hit: /mixpanel\.com\/(track|engage)/ },
   { name: "Amplitude", script: /cdn\.amplitude\.com/, hit: /amplitude\.com\/(2\/httpapi|batch|$)/ }
 ];
+var OWN_MEASUREMENT = "The site's own measurement";
 var ACCEPT = new RegExp("^(?!.*\\b(only|necessary|essential|reject|decline|settings|yaln\u0131z|sadece|zorunlu|reddet|ayar\\w*|nur|notwendige|ablehnen|solo|necesarias|rechazar|refuser|rifiuta|rejeitar|weigeren|alleen)\\b).*\\b(accept|agree|allow|ok|okay|got it|yes|kabul|izin ver|onayl\\w+|tamam|anlad\u0131m|akzeptieren|zustimmen|einverstanden|erlauben|aceptar|acepto|permitir|accepter|accepte|autoriser|accetta|accetto|consenti|aceitar|aceito|accepteren|akkoord|toestaan)(?!\\p{L})", "iu");
 var isAccept = (name) => ACCEPT.test(name.toLocaleLowerCase("tr")) || ACCEPT.test(name);
 var readNotice = () => {
@@ -44770,14 +44787,26 @@ var readNotice = () => {
 };
 var TagWatch = class {
   seen = /* @__PURE__ */ new Map();
+  /** Paths the page posted to before the answer; the same ones later say nothing about measurement. */
+  usual = /* @__PURE__ */ new Set();
+  answered = false;
   of(name) {
     const known = this.seen.get(name);
     if (known) return known;
-    const fresh = { name, loaded: false, failed: false, hits: 0 };
+    const anonymous = TAG_SERVICES.find((s) => s.name === name)?.anonymous;
+    const fresh = { name, ...anonymous ? { anonymous } : {}, loaded: false, failed: false, hits: 0 };
     this.seen.set(name, fresh);
     return fresh;
   }
   async attach(ctx, page) {
+    await ctx.route("**/*", async (route) => {
+      const request = route.request();
+      if (/^(GET|HEAD|OPTIONS)$/.test(request.method())) return route.fallback();
+      const { origin, pathname: pathname2 } = new URL(request.url());
+      if (!this.answered) this.usual.add(origin + pathname2);
+      else if (!this.usual.has(origin + pathname2)) this.of(OWN_MEASUREMENT).hits++;
+      return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
+    });
     await ctx.route(
       (url) => TAG_SERVICES.some((s) => s.hit.source !== "^$" && s.hit.test(url.href)),
       async (route) => {
@@ -44818,6 +44847,7 @@ async function consentVisit(ctx, url, opts) {
     const index = names.findIndex(isAccept);
     const selector = `[data-jourilo-consent="${Math.max(0, index)}"]`;
     if (index < 0) return { url, notice: { selector, accept: null }, before, after: before };
+    watch.answered = true;
     await page.locator(selector).click({ timeout: 5e3 });
     await page.waitForTimeout(settle2);
     let after = watch.snapshot();
@@ -44830,6 +44860,191 @@ async function consentVisit(ctx, url, opts) {
   } finally {
     await page.close().catch(() => void 0);
   }
+}
+
+// src/browser/try-page.ts
+var TRY_CAP = 12;
+var REACT_MS = 700;
+var readControls = (cap) => {
+  const box = (el) => el.getBoundingClientRect();
+  const seen = (el) => {
+    const r = box(el);
+    const cs = getComputedStyle(el);
+    return r.width >= 20 && r.height >= 16 && cs.visibility !== "hidden" && Number(cs.opacity) > 0.1;
+  };
+  const cookie = /cookie|çerez|galletas|consent/iu;
+  const inNotice = (el) => {
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      const floats = /fixed|sticky/.test(getComputedStyle(e).position) || e.getAttribute("role") === "dialog";
+      if (floats && e.innerText.length < 1500 && cookie.test(e.innerText)) return true;
+    }
+    return false;
+  };
+  const pathOf3 = (el) => {
+    if (el.id && document.querySelectorAll(`#${CSS.escape(el.id)}`).length === 1)
+      return `#${CSS.escape(el.id)}`;
+    const parts = [];
+    for (let e = el; e && e !== document.body && parts.length < 8; e = e.parentElement) {
+      const same = e.parentElement ? Array.from(e.parentElement.children).filter((c) => c.tagName === e.tagName) : [];
+      parts.unshift(
+        e.tagName.toLowerCase() + (same.length > 1 ? `:nth-of-type(${same.indexOf(e) + 1})` : "")
+      );
+    }
+    return `body ${parts.length < 8 ? "> " : ""}${parts.join(" > ")}`;
+  };
+  const names = /* @__PURE__ */ new Set();
+  const out = [];
+  const all = document.querySelectorAll(
+    'button, [role="button"], a[href="#"], a[href=""], a[href^="javascript:"]'
+  );
+  for (const el of all) {
+    if (out.length >= cap) break;
+    if (!seen(el) || el.closest('[inert], [aria-hidden="true"]') || inNotice(el)) continue;
+    if (el.disabled || el.getAttribute("aria-disabled") === "true") continue;
+    if (["aria-pressed", "aria-selected", "aria-checked"].some((a) => el.getAttribute(a) === "true"))
+      continue;
+    if (el.hasAttribute("aria-current")) continue;
+    if (el instanceof HTMLButtonElement && el.form && el.type !== "button") continue;
+    const name = (el.getAttribute("aria-label") || el.innerText || el.title || "").replace(/\s+/g, " ").trim();
+    if (!name || names.has(name)) continue;
+    names.add(name);
+    const r = box(el);
+    out.push({
+      selector: pathOf3(el),
+      name: name.slice(0, 80),
+      markup: el.cloneNode(false).outerHTML.slice(0, 200),
+      rect: {
+        x: Math.round(r.left + scrollX),
+        y: Math.round(r.top + scrollY),
+        width: Math.round(r.width),
+        height: Math.round(r.height)
+      }
+    });
+  }
+  return out;
+};
+var startWatching = () => {
+  const w = window;
+  w.__tried?.stop();
+  const state = { n: 0, stop: () => void 0 };
+  const bump = () => {
+    state.n++;
+  };
+  const watcher = new MutationObserver(bump);
+  watcher.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  const events = [
+    "scroll",
+    "focusin",
+    "hashchange",
+    "popstate",
+    "play",
+    "copy",
+    "beforeprint",
+    "fullscreenchange"
+  ];
+  for (const e of events) window.addEventListener(e, bump, { capture: true });
+  state.stop = () => {
+    watcher.disconnect();
+    for (const e of events) window.removeEventListener(e, bump, { capture: true });
+  };
+  w.__tried = state;
+};
+var readChanges = "(window.__tried ? window.__tried.n : -1)";
+var shot = (page) => asJourilo(
+  page,
+  () => page.screenshot({ animations: "disabled", caret: "hide", timeout: 5e3 }).catch(() => null)
+);
+async function press(page, control) {
+  let signals = 0;
+  const signal = () => {
+    signals++;
+  };
+  const events = ["request", "popup", "download", "dialog", "framenavigated"];
+  const onDialog = (d) => void d.dismiss().catch(() => void 0);
+  try {
+    await control.scrollIntoViewIfNeeded({ timeout: 2e3 });
+    await control.hover({ timeout: 2500 });
+    await page.waitForTimeout(250);
+    await page.evaluate(`(${String(startWatching)})()`);
+    await page.waitForTimeout(REACT_MS);
+    if (await page.evaluate(readChanges) !== 0) return { result: "unclear" };
+    const before = await shot(page);
+    await page.evaluate(`(${String(startWatching)})()`);
+    for (const e of events) page.on(e, signal);
+    page.on("dialog", onDialog);
+    await control.click({ timeout: 2500, noWaitAfter: true });
+    await page.waitForTimeout(REACT_MS);
+    const changes = await page.evaluate(readChanges).catch(() => 1);
+    if (signals > 0 || changes > 1 || changes < 0) return { result: "reacted" };
+    const after = await shot(page);
+    if (!before || !after) return { result: "unclear" };
+    return { result: before.equals(after) ? "dead" : "reacted" };
+  } catch (err) {
+    const by = err.message.match(/(<[^\n]+?>)[^\n]* intercepts pointer events/)?.[1];
+    return by ? { result: "covered", by: by.slice(0, 160) } : { result: "unclear" };
+  } finally {
+    for (const e of events) page.off(e, signal);
+    page.off("dialog", onDialog);
+  }
+}
+function searchWord(texts, brand) {
+  const skip = new Set(brand.toLocaleLowerCase("tr").match(new RegExp("\\p{L}+", "gu")) ?? []);
+  const words3 = texts.flatMap((t) => t.match(new RegExp("\\p{L}{5,14}", "gu")) ?? []);
+  const fit = words3.filter((w) => !skip.has(w.toLocaleLowerCase("tr")));
+  return fit.sort((a, b) => b.length - a.length)[0] ?? null;
+}
+var NOTHING_FOUND = /\b(no (results?|matches|products)|nothing (was )?found|0 results?)\b|sonuç (yok|bulunamadı)|bulunamadı|eşleşen .*yok|keine (ergebnisse|treffer)|nichts gefunden|sin resultados|aucun résultat|nessun risultato|nenhum resultado|geen resultaten/iu;
+async function trySearch(page, field, load) {
+  const out = { ...field, outcome: "not-tried" };
+  await load();
+  const input = page.locator(field.selector).first();
+  if (!await input.isVisible().catch(() => false)) return out;
+  let status;
+  page.on("response", (r) => {
+    if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) status = r.status();
+  });
+  const url = page.url();
+  const words3 = async () => await page.evaluate("document.body.innerText").catch(() => "");
+  await input.fill(field.word, { timeout: 2500 });
+  await page.waitForTimeout(1200);
+  const typed = await words3();
+  await input.press("Enter", { timeout: 2500, noWaitAfter: true });
+  await page.waitForTimeout(3e3);
+  const answer = await words3();
+  if (status !== void 0) out.status = status;
+  if (status !== void 0 && status >= 400) out.outcome = "error";
+  else if (NOTHING_FOUND.test(answer)) out.outcome = "nothing-found";
+  else if (page.url() === url && answer === typed && !NOTHING_FOUND.test(typed)) {
+    await load();
+    out.outcome = await words3() === answer ? "no-reaction" : "found";
+  } else out.outcome = "found";
+  return out;
+}
+async function tryPage(page, url, opts) {
+  const load = async () => {
+    await page.goto(url, { waitUntil: "load", timeout: opts.timeoutMs });
+    await page.waitForTimeout(1500);
+  };
+  const result = { url, pressed: 0, dead: [], covered: [], search: null };
+  await load();
+  const controls = (await page.evaluate(`(${String(readControls)})(${(opts.cap ?? TRY_CAP) * 2})`)).filter((c) => !classifyAction(c.name, c.markup)).slice(0, opts.cap ?? TRY_CAP);
+  let fresh = true;
+  for (const c of controls) {
+    if (!fresh) await load();
+    const first = await press(page, page.locator(c.selector).first());
+    fresh = first.result === "dead";
+    if (first.result === "unclear") continue;
+    result.pressed++;
+    if (first.result === "reacted") continue;
+    await load();
+    const second = await press(page, page.locator(c.selector).first());
+    fresh = false;
+    if (first.result === "dead" && second.result === "dead") result.dead.push(c);
+    if (first.result === "covered" && second.result === "covered")
+      result.covered.push({ ...c, by: second.by });
+  }
+  if (opts.search) result.search = await trySearch(page, opts.search, load).catch(() => null);
+  return result;
 }
 
 // src/audit/volatile.ts
@@ -45722,7 +45937,7 @@ function designFindings(obs, brand) {
   const st = obs.probe?.styles;
   if (!st || !brand.colors.length) return [];
   const out = [];
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   const off = st.ctas.map((c) => ({ c, near: nearestBrandColor(c.background, brand) })).filter((x) => x.near && x.near.deltaE > OFF_PALETTE);
   if (off.length) {
     out.push(
@@ -45753,7 +45968,7 @@ function designFindings(obs, brand) {
             token: o.near.name,
             deltaE: o.near.deltaE
           },
-          ...shot
+          ...shot2
         })),
         occurrences: off.length
       })
@@ -46090,7 +46305,7 @@ async function probeImplicitSubmit(ctx, url, form, vp, policy, runDir, wait) {
         const file2 = toPosix(
           `screenshots/implicit-submit-${shortHash(originFreeName(wait?.nameUrl ?? url, wait?.primaryOrigin), form.selector, b.selector).slice(0, 8)}-${vp.name}.jpg`
         );
-        const shot = await page.screenshot({
+        const shot2 = await page.screenshot({
           path: `${runDir}/${file2}`,
           type: "jpeg",
           quality: 70,
@@ -46098,7 +46313,7 @@ async function probeImplicitSubmit(ctx, url, form, vp, policy, runDir, wait) {
           mask: DEFAULT_MASK.map((m) => page.locator(m)),
           maskColor: "#FF00FF"
         }).catch(() => void 0);
-        if (shot) shotFile = file2;
+        if (shot2) shotFile = file2;
       }
       findings.push(
         makeFinding({
@@ -46719,7 +46934,7 @@ async function runJourney(browser, spec, opts) {
   let status = "passed";
   const startUrl = new URL(interpolate(spec.start, opts.data), opts.base);
   const allSteps = [{ action: "goto", url: startUrl.toString() }, ...spec.steps];
-  const shot = async (i) => {
+  const shot2 = async (i) => {
     const file2 = join10(
       "screenshots",
       `journey-${spec.id}-${vp.name}${opts.attempt === void 0 ? "" : `-a${opts.attempt}`}-${String(i).padStart(2, "0")}.jpg`
@@ -46789,7 +47004,7 @@ async function runJourney(browser, spec, opts) {
       chargeStops(res, stops.take());
       res.durationMs = Date.now() - s0;
       res.url = redactUrl(tabs.current()?.url() ?? "");
-      const s = await shot(i);
+      const s = await shot2(i);
       if (s) res.screenshot = s;
       steps.push(res);
       if (res.status !== "passed") {
@@ -47221,7 +47436,7 @@ function languageFindings(obs) {
   const check = obs.probe?.languages;
   if (!check?.foreign.length) return [];
   const vp = obs.viewport.name;
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   const evidence = (items) => items.slice(0, 10).map((f) => ({
     type: "element",
     selector: f.selector,
@@ -47229,7 +47444,7 @@ function languageFindings(obs) {
     snippet: excerpt(f.text, 160),
     data: { source: f.source, declared: f.lang ?? "", detected: f.language },
     note: `${LANGUAGE_NAMES[f.language]}${f.source === "text" ? "" : `, in ${f.source}`}`,
-    ...shot
+    ...shot2
   }));
   const base2 = { category: "accessibility", url: obs.url, viewport: vp, provenance: "heuristic" };
   const pageLang = obs.probe?.inventory.lang ?? "";
@@ -47287,7 +47502,7 @@ function keyboardFindings(obs) {
   if (!kb) return [];
   const out = [];
   const vp = obs.viewport.name;
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   const boxed = kb.stops.filter((s) => !s.boxless);
   const invisible = boxed.filter((s) => s.indicatorChecked && s.indicatorChanges.length === 0);
   if (invisible.length) {
@@ -47312,7 +47527,7 @@ function keyboardFindings(obs) {
           rect: s.rect,
           snippet: stopSnippet(s),
           note: `Tab stop #${s.index + 1}`,
-          ...shot
+          ...shot2
         })),
         occurrences: invisible.length,
         reproduction: [
@@ -47355,7 +47570,7 @@ function keyboardFindings(obs) {
             ...s.coverTop !== void 0 ? { coverTop: s.coverTop } : {},
             ...s.coverHeight !== void 0 ? { coverHeight: s.coverHeight } : {}
           },
-          ...shot
+          ...shot2
         })),
         occurrences: obscured.length
       })
@@ -47391,7 +47606,7 @@ function measuredA11yFindings(obs) {
   if (!p) return [];
   const out = [];
   const vp = obs.viewport.name;
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   const small = p.undersized.filter((u) => !u.uaControl);
   if (small.length && !obs.axe) {
     out.push(
@@ -47415,7 +47630,7 @@ function measuredA11yFindings(obs) {
           rect: u.rect,
           snippet: u.name,
           data: { width: u.width, height: u.height, near: u.near },
-          ...shot
+          ...shot2
         })),
         occurrences: small.length
       })
@@ -47442,7 +47657,7 @@ function measuredA11yFindings(obs) {
           selector: c.selector,
           rect: c.rect,
           snippet: `<${c.tag}> ${c.name}`,
-          ...shot
+          ...shot2
         })),
         occurrences: p.clickable.length
       })
@@ -47469,7 +47684,7 @@ function measuredA11yFindings(obs) {
           selector: f.selector,
           rect: f.rect,
           snippet: `<input type="${f.type}">`,
-          ...shot
+          ...shot2
         })),
         occurrences: p.pasteBlocked.length
       })
@@ -47712,7 +47927,7 @@ function widgetFindings(obs) {
   if (!w?.issues.length) return [];
   const byKind = /* @__PURE__ */ new Map();
   for (const i of w.issues) byKind.set(i.kind, [...byKind.get(i.kind) ?? [], i]);
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   return [...byKind].map(([kind, issues]) => {
     const r = WIDGET_RULES[kind];
     return makeFinding({
@@ -47735,7 +47950,7 @@ function widgetFindings(obs) {
         rect: i.rect,
         snippet: i.name,
         note: i.detail,
-        ...shot
+        ...shot2
       })),
       occurrences: issues.length,
       reproduction: [
@@ -47750,13 +47965,13 @@ function structureFindings(obs) {
   if (!st) return [];
   const out = [];
   const vp = obs.viewport.name;
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   const ev = (list3, snippet) => list3.slice(0, 10).map((x, i) => ({
     type: "element",
     selector: x.selector,
     rect: x.rect,
     snippet: snippet(i),
-    ...shot
+    ...shot2
   }));
   if (st.fieldsets.length)
     out.push(
@@ -47847,7 +48062,7 @@ function responsiveFindings(obs) {
   if (!p) return [];
   const out = [];
   const vp = obs.viewport;
-  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const shot2 = obs.screenshot ? { file: obs.screenshot } : {};
   if (p.overflow.docWidth > p.overflow.viewportWidth + 1) {
     const narrow = vp.width <= 400;
     const extra = p.overflow.docWidth - p.overflow.viewportWidth;
@@ -47872,12 +48087,12 @@ function responsiveFindings(obs) {
           selector: o.selector,
           rect: o.rect,
           data: { right: o.right, width: o.width, viewport: p.overflow.viewportWidth },
-          ...shot
+          ...shot2
         })) : [
           {
             type: obs.screenshot ? "screenshot" : "metric",
             data: { docWidth: p.overflow.docWidth, viewport: p.overflow.viewportWidth },
-            ...shot
+            ...shot2
           }
         ],
         occurrences: Math.max(1, p.overflow.offenders.length)
@@ -47929,7 +48144,7 @@ function responsiveFindings(obs) {
           rect: s.rect,
           snippet: s.sample,
           data: { fontSize: s.fontSize },
-          ...shot
+          ...shot2
         })),
         occurrences: p.smallText.samples.length
       })
@@ -48212,7 +48427,7 @@ function consentFindings(visit, viewport) {
     type: "network",
     snippet: `${t.name}: script ${t.loaded ? "loaded" : t.failed ? "failed" : "not seen"}, ${t.hits} report(s)`
   }));
-  const early = visit.before.filter((t) => t.hits > 0);
+  const early = visit.before.filter((t) => t.hits > 0 && !t.anonymous);
   if (visit.notice?.accept && early.length) {
     out.push(
       makeFinding({
@@ -48256,7 +48471,7 @@ function consentFindings(visit, viewport) {
     );
   }
   if (!visit.notice?.accept) return out;
-  const running = active(visit.after);
+  const running = active(visit.after).filter((t) => !t.anonymous);
   const silent = running.filter((t) => t.hits === 0 && t.name !== "Google Tag Manager");
   if (!running.length && !failed.length) {
     out.push(
@@ -48267,7 +48482,7 @@ function consentFindings(visit, viewport) {
         kind: "needs-review",
         severity: "minor",
         confidence: "low",
-        description: `After "${visit.notice.accept}" and one reload, none of the measurement services Jourilo knows was seen. The site may use one it does not know, or measure on its server.`,
+        description: `After "${visit.notice.accept}" and one reload, no measurement service was seen and the page sent no new report of its own. The site may measure on its server.`,
         impact: "If a tag should be here, every visit since it stopped is missing from the statistics.",
         recommendation: "Accept the notice yourself and check that your statistics show the visit.",
         standards: [],
@@ -48290,6 +48505,102 @@ function consentFindings(visit, viewport) {
         standards: [],
         evidence: tagEvidence(silent),
         occurrences: silent.length
+      })
+    );
+  }
+  return out;
+}
+var element = (c, note, file2) => ({
+  type: "element",
+  selector: c.selector,
+  rect: c.rect,
+  snippet: excerpt(`${c.markup.replace(/<\/\w+>$/, "")}${c.name}`, 240),
+  ...note ? { note } : {},
+  ...file2 ? { file: file2 } : {}
+});
+function tryFindings(tried, viewport, screenshot) {
+  const out = [];
+  const base2 = { category: "usability", url: tried.url, viewport, provenance: "observed" };
+  if (tried.dead.length) {
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/control-does-nothing",
+        title: "A button does nothing when it is pressed",
+        kind: "defect",
+        severity: "moderate",
+        confidence: "medium",
+        description: `${tried.dead.length} of ${tried.pressed} pressed control(s) changed nothing: ${tried.dead.slice(0, 5).map((c) => `"${c.name}"`).join(
+          ", "
+        )}. Each was pressed on two fresh loads; no markup, address, focus, scroll position, request, window or pixel changed.`,
+        impact: "Visitors press, wait, press again and conclude that the site is broken.",
+        recommendation: "Connect the control to its action, or remove it. If the action is not available yet, disable it and say why.",
+        standards: [nielsen(1)],
+        evidence: tried.dead.slice(0, 10).map((c) => element(c, void 0, screenshot)),
+        occurrences: tried.dead.length,
+        reproduction: [
+          `Open ${tried.url} at the ${viewport} viewport and wait until it has loaded.`,
+          `Press "${tried.dead[0].name}".`
+        ]
+      })
+    );
+  }
+  if (tried.covered.length) {
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: "jourilo/control-covered",
+        title: "A button cannot be pressed because something lies over it",
+        kind: "defect",
+        severity: "serious",
+        confidence: "high",
+        description: `${tried.covered.length} control(s) are visible, but the pointer reaches another element: ${tried.covered.slice(0, 5).map((c) => `"${c.name}" under ${c.by}`).join("; ")}.`,
+        impact: "The press goes to the element on top, so the button never answers.",
+        recommendation: "Move or close the element on top, or let the pointer pass through it (pointer-events: none).",
+        standards: [nielsen(1)],
+        evidence: tried.covered.slice(0, 10).map((c) => element(c, `Covered by ${c.by}`, screenshot)),
+        occurrences: tried.covered.length,
+        reproduction: [
+          `Open ${tried.url} at the ${viewport} viewport and press "${tried.covered[0].name}".`
+        ]
+      })
+    );
+  }
+  const s = tried.search;
+  if (s && s.outcome !== "found" && s.outcome !== "not-tried") {
+    const text = {
+      error: ["The search ends in an error page", `answered with status ${s.status}`, "defect", "serious"],
+      "no-reaction": ["The search does nothing", "changed nothing on the page", "defect", "serious"],
+      "nothing-found": [
+        "Needs manual review: the search does not find a word of the site itself",
+        "found nothing, although the word stands on the page",
+        "needs-review",
+        "moderate"
+      ]
+    };
+    const [title, what, kind, severity] = text[s.outcome];
+    out.push(
+      makeFinding({
+        ...base2,
+        ruleId: `jourilo/search-${s.outcome}`,
+        title,
+        kind,
+        severity,
+        confidence: s.outcome === "nothing-found" ? "low" : "medium",
+        description: `A search for "${s.word}", a word taken from the page, ${what}.`,
+        impact: "People who search know what they want; without an answer they leave.",
+        recommendation: "Search for a word that is on your site and follow what happens to the request.",
+        standards: [nielsen(1)],
+        evidence: [
+          {
+            type: "element",
+            selector: s.selector,
+            snippet: s.word,
+            ...screenshot ? { file: screenshot } : {}
+          }
+        ],
+        occurrences: 1,
+        reproduction: [`Open ${tried.url}, type "${s.word}" into the search and press Enter.`]
       })
     );
   }
@@ -48338,6 +48649,7 @@ function untilStopped(p, signal) {
     p.then(resolve11, reject).finally(() => signal.removeEventListener("abort", onAbort));
   });
 }
+var TRY_PAGES = 3;
 var STOP_GRACE_MS = 3e3;
 var ABANDONED = /* @__PURE__ */ Symbol("abandoned");
 async function withinGrace(work, signal, abandon) {
@@ -48759,6 +49071,61 @@ async function runAudit(ws, opts) {
         limitations.push(
           "Form validation was not tested: submitting forms on a public host requires --allow-submit (authorized test environments only)."
         );
+      }
+      if (opts.tryPages && !opts.inventoryOnly) {
+        const vp = opts.viewports.find((v) => !v.hasTouch) ?? opts.viewports[0];
+        const pages2 = observations.filter((o) => o.viewport.name === vp.name && (o.status ?? 200) < 400);
+        let searched = false;
+        for (const [i, o] of pages2.slice(0, TRY_PAGES).entries()) {
+          halt();
+          progress({
+            phase: "try",
+            message: `  try      ${o.url}`,
+            done: i,
+            total: Math.min(pages2.length, TRY_PAGES),
+            url: o.url
+          });
+          const ctx = await newContext(browser, vp, {
+            runDir,
+            timeoutMs: opts.timeoutMs,
+            ...opts.locale ? { locale: opts.locale } : {},
+            ...storageState ? { storageState } : {},
+            ...browsing
+          });
+          const page = await ctx.newPage();
+          await installRequestGuard(page, {
+            origin: new URL(o.finalUrl).origin,
+            hostClass,
+            allowSubmit: false,
+            allowDestructive: false,
+            mode: "read-only"
+          });
+          const inv = o.probe?.inventory;
+          const form = searched ? void 0 : inv?.forms.find((f) => f.purpose === "search");
+          const field = form?.fields.find((f) => /^(search|text)$/.test(f.type));
+          const word = searchWord(
+            [...(inv?.headings ?? []).map((h) => h.text), ...(inv?.links ?? []).map((l) => l.text)],
+            target.hostname
+          );
+          const work = tryPage(page, o.finalUrl, {
+            timeoutMs: opts.timeoutMs,
+            search: field && word ? { selector: field.selector, word } : null
+          });
+          try {
+            const tried = await withinGrace(work, signal, () => ctx.close());
+            if (tried.search) searched = true;
+            formFindings.push(...tryFindings({ ...tried, url: o.url }, vp.name, o.screenshot ?? void 0));
+          } catch (err) {
+            if (err instanceof AuditStopped) throw err;
+            limitations.push(`${o.url} was not tried out: ${err.message.split("\n")[0]}`);
+          } finally {
+            await ctx.close().catch(() => void 0);
+          }
+        }
+        if (pages2.length > TRY_PAGES)
+          limitations.push(
+            `Buttons were pressed on the first ${TRY_PAGES} of ${pages2.length} pages, at most ${TRY_CAP} on each.`
+          );
       }
       const start = observations.find((o) => (o.status ?? 200) < 400);
       if (opts.consent && !opts.inventoryOnly && start) {
@@ -51531,6 +51898,31 @@ var RULE_TEXT_TR = {
     impact: "Ziyaret\xE7iler anlamayabilecekleri bir c\xFCmleyle kar\u015F\u0131la\u015F\u0131r; ekran okuyucular da onu yanl\u0131\u015F telaffuzla okur.",
     recommendation: 'Metni \xE7evirin. Bilerek ba\u015Fka dildeyse o dili \xF6\u011Fenin \xFCzerine yaz\u0131n (\xF6r. <span lang="en">).'
   },
+  "jourilo/control-does-nothing": {
+    title: "Bir d\xFC\u011Fme bas\u0131nca hi\xE7bir \u015Fey yapm\u0131yor",
+    impact: "Ziyaret\xE7i basar, bekler, yeniden basar ve sitenin bozuk oldu\u011Funu d\xFC\u015F\xFCn\xFCr.",
+    recommendation: "D\xFC\u011Fmeyi i\u015Fine ba\u011Flay\u0131n ya da kald\u0131r\u0131n. \u0130\u015F hen\xFCz haz\u0131r de\u011Filse d\xFC\u011Fmeyi kapat\u0131n ve nedenini yaz\u0131n."
+  },
+  "jourilo/control-covered": {
+    title: "\xDCst\xFCnde ba\u015Fka bir \u015Fey oldu\u011Fu i\xE7in bas\u0131lamayan bir d\xFC\u011Fme var",
+    impact: "Bas\u0131\u015F \xFCstteki \xF6\u011Feye gider, d\xFC\u011Fme hi\xE7 yan\u0131t vermez.",
+    recommendation: "\xDCstteki \xF6\u011Feyi ta\u015F\u0131y\u0131n ya da kapat\u0131n ya da t\u0131klamay\u0131 alttakine ge\xE7irin (pointer-events: none)."
+  },
+  "jourilo/search-error": {
+    title: "Arama hata sayfas\u0131yla bitiyor",
+    impact: "Arama yapan ki\u015Fi ne istedi\u011Fini bilir; yan\u0131t alamay\u0131nca gider.",
+    recommendation: "Sitenizde ge\xE7en bir s\xF6zc\xFC\u011F\xFC aray\u0131n ve iste\u011Fin nereye gitti\u011Fini izleyin."
+  },
+  "jourilo/search-no-reaction": {
+    title: "Arama hi\xE7bir \u015Fey yapm\u0131yor",
+    impact: "Arama yapan ki\u015Fi ne istedi\u011Fini bilir; yan\u0131t alamay\u0131nca gider.",
+    recommendation: "Sitenizde ge\xE7en bir s\xF6zc\xFC\u011F\xFC aray\u0131n ve iste\u011Fin nereye gitti\u011Fini izleyin."
+  },
+  "jourilo/search-nothing-found": {
+    title: "Elle incelenmeli: arama, sitenin kendi s\xF6zc\xFC\u011F\xFCn\xFC bulam\u0131yor",
+    impact: "Arama yapan ki\u015Fi ne istedi\u011Fini bilir; yan\u0131t alamay\u0131nca gider.",
+    recommendation: "Sitenizde ge\xE7en bir s\xF6zc\xFC\u011F\xFC aray\u0131n ve iste\u011Fin nereye gitti\u011Fini izleyin."
+  },
   "jourilo/tracking-before-consent": {
     title: "Ziyaret\xE7iler \xE7erez kutusunu yan\u0131tlamadan \xF6l\xE7\xFCl\xFCyor",
     impact: 'Sorunun bir etkisi kalmaz: "hay\u0131r" diyen ki\u015Fi zaten \xF6l\xE7\xFClm\xFC\u015Ft\xFCr.',
@@ -51957,10 +52349,10 @@ function visualOf(run, f, o = {}) {
     const c = crop(run, f, e, o);
     if (c) return c;
   }
-  const shot = f.evidence.find((e) => e.type === "screenshot" && e.file)?.file;
+  const shot2 = f.evidence.find((e) => e.type === "screenshot" && e.file)?.file;
   const vp = (f.viewport ?? "").split(", ")[0];
   const page = run.pages.find((p) => p.url === f.url && p.viewport === vp && shotOf(p)) ?? run.pages.find((p) => p.url === f.url && shotOf(p));
-  const file2 = shot ?? (page ? shotOf(page) : void 0);
+  const file2 = shot2 ?? (page ? shotOf(page) : void 0);
   const src = runFile(file2, o.base);
   if (src === "#") return "";
   return `<img class="cover" loading="lazy" alt="" src="${src}">`;
@@ -52125,8 +52517,8 @@ function blockedHtml(run, groups) {
   const cards = [...byId.values()].map((runs2) => {
     const j = runs2.find((r) => /mobile|phone/i.test(r.viewport)) ?? runs2[0];
     const stop = j.steps.find((s) => s.status === "failed" || s.status === "blocked");
-    const shot = (stop?.screenshot ? stop : [...j.steps].reverse().find((s) => s.screenshot))?.screenshot;
-    const src = runFile(shot);
+    const shot2 = (stop?.screenshot ? stop : [...j.steps].reverse().find((s) => s.screenshot))?.screenshot;
+    const src = runFile(shot2);
     const ids = groups.filter((x) => x.members.some((m) => m.journey === j.id && m.ruleId.startsWith("journey/"))).flatMap((x) => x.members.filter((m) => m.journey === j.id).map((m) => esc(m.fingerprint)));
     const unmet = [
       ...new Map(
@@ -53763,6 +54155,7 @@ var AUDIT_OPTIONS = {
   "no-forms": { type: "boolean" },
   "allow-submit": { type: "boolean" },
   consent: { type: "boolean" },
+  try: { type: "boolean" },
   brand: { type: "string" },
   runs: { type: "string" },
   "fail-on": { type: "string" },
@@ -53875,6 +54268,7 @@ async function auditCommand(ctx, usage2, categories) {
       forms: !flag(ctx, "no-forms"),
       allowSubmit: flag(ctx, "allow-submit"),
       consent: flag(ctx, "consent"),
+      tryPages: flag(ctx, "try"),
       onProgress: ctx.progress,
       signal: stop.signal
     };
@@ -54006,6 +54400,9 @@ ${networkOptionsHelp(23)}
   --consent            One more visit that accepts the cookie notice on the first page and checks that measurement
                        tags start only then, load and report; the reports are answered in the browser and never
                        sent (only for sites you own or are authorized to test)
+  --try                Press the buttons of the first 3 pages and use the search, and report what does nothing or
+                       cannot be reached; nothing that sends, deletes or pays is pressed, and requests that change
+                       data are stopped in the browser
   --no-forms           Skip the form validation probe
                        (by default, on local hosts, an empty submission is simulated: nothing that sends data
                        leaves the browser, so no database is written; server-side feedback is reported as untested)
@@ -57407,6 +57804,36 @@ var RULES2 = [
     []
   ),
   rule("jourilo/failed-requests", "reliability", "defect", "varies", "First-party requests failed", []),
+  rule(
+    "jourilo/control-does-nothing",
+    "usability",
+    "defect",
+    "moderate",
+    "A button does nothing when it is pressed",
+    ["Nielsen usability heuristic #1"]
+  ),
+  rule(
+    "jourilo/control-covered",
+    "usability",
+    "defect",
+    "serious",
+    "A button cannot be pressed because something lies over it",
+    ["Nielsen usability heuristic #1"]
+  ),
+  rule("jourilo/search-error", "usability", "defect", "serious", "The search ends in an error page", [
+    "Nielsen usability heuristic #1"
+  ]),
+  rule("jourilo/search-no-reaction", "usability", "defect", "serious", "The search does nothing", [
+    "Nielsen usability heuristic #1"
+  ]),
+  rule(
+    "jourilo/search-nothing-found",
+    "usability",
+    "needs-review",
+    "moderate",
+    "Needs manual review: the search does not find a word of the site itself",
+    ["Nielsen usability heuristic #1"]
+  ),
   rule(
     "jourilo/tracking-before-consent",
     "reliability",

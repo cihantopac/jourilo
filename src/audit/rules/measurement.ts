@@ -18,7 +18,7 @@ export function consentFindings(visit: ConsentVisit, viewport: string): Finding[
       snippet: `${t.name}: script ${t.loaded ? 'loaded' : t.failed ? 'failed' : 'not seen'}, ${t.hits} report(s)`,
     }));
 
-  const early = visit.before.filter((t) => t.hits > 0);
+  const early = visit.before.filter((t) => t.hits > 0 && !t.anonymous);
   if (visit.notice?.accept && early.length) {
     out.push(
       makeFinding({
@@ -65,7 +65,7 @@ export function consentFindings(visit: ConsentVisit, viewport: string): Finding[
   }
 
   if (!visit.notice?.accept) return out;
-  const running = active(visit.after);
+  const running = active(visit.after).filter((t) => !t.anonymous);
   // A container reports through other tags; on its own it says nothing.
   const silent = running.filter((t) => t.hits === 0 && t.name !== 'Google Tag Manager');
   if (!running.length && !failed.length) {
@@ -77,7 +77,7 @@ export function consentFindings(visit: ConsentVisit, viewport: string): Finding[
         kind: 'needs-review',
         severity: 'minor',
         confidence: 'low',
-        description: `After "${visit.notice.accept}" and one reload, none of the measurement services Jourilo knows was seen. The site may use one it does not know, or measure on its server.`,
+        description: `After "${visit.notice.accept}" and one reload, no measurement service was seen and the page sent no new report of its own. The site may measure on its server.`,
         impact: 'If a tag should be here, every visit since it stopped is missing from the statistics.',
         recommendation: 'Accept the notice yourself and check that your statistics show the visit.',
         standards: [],

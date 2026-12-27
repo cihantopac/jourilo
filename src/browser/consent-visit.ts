@@ -9,6 +9,8 @@ export interface TagService {
   script: RegExp;
   /** The requests that report a visitor. */
   hit: RegExp;
+  /** Counts visits without cookies or identifiers, so it may start before the answer. */
+  anonymous?: true;
 }
 
 export const TAG_SERVICES: TagService[] = [
@@ -37,7 +39,18 @@ export const TAG_SERVICES: TagService[] = [
   },
   { name: 'Yandex Metrica', script: /mc\.yandex\.\w+\/metrika/, hit: /mc\.yandex\.\w+\/(watch|webvisor)/ },
   { name: 'Matomo', script: /\/(matomo|piwik)\.js/, hit: /\/(matomo|piwik)\.php/ },
-  { name: 'Plausible', script: /plausible\.io\/js/, hit: /plausible\.io\/api\/event/ },
+  {
+    name: 'Plausible',
+    script: /plausible\.io\/js/,
+    hit: /plausible\.io\/api\/event/,
+    anonymous: true,
+  },
+  {
+    name: 'Cloudflare Web Analytics',
+    script: /static\.cloudflareinsights\.com\/beacon/,
+    hit: /\/cdn-cgi\/rum\b/,
+    anonymous: true,
+  },
   {
     name: 'PostHog',
     script: /posthog\.com\/static/,
@@ -47,8 +60,12 @@ export const TAG_SERVICES: TagService[] = [
   { name: 'Amplitude', script: /cdn\.amplitude\.com/, hit: /amplitude\.com\/(2\/httpapi|batch|$)/ },
 ];
 
+/** Reports to an address of its own that begin with the answer: measurement the site runs itself. */
+export const OWN_MEASUREMENT = "The site's own measurement";
+
 export interface TagActivity {
   name: string;
+  anonymous?: true;
   loaded: boolean;
   /** The script answered with an error or not at all. */
   failed: boolean;
@@ -101,16 +118,30 @@ const readNotice = () => {
 /** Answers the reporting requests in the browser and keeps count of scripts and reports. */
 class TagWatch {
   private seen = new Map<string, TagActivity>();
+  /** Paths the page posted to before the answer; the same ones later say nothing about measurement. */
+  private usual = new Set<string>();
+  answered = false;
 
   private of(name: string): TagActivity {
     const known = this.seen.get(name);
     if (known) return known;
-    const fresh = { name, loaded: false, failed: false, hits: 0 };
+    const anonymous = TAG_SERVICES.find((s) => s.name === name)?.anonymous;
+    const fresh = { name, ...(anonymous ? { anonymous } : {}), loaded: false, failed: false, hits: 0 };
     this.seen.set(name, fresh);
     return fresh;
   }
 
   async attach(ctx: BrowserContext, page: Page): Promise<void> {
+    // Later routes run first, so a known service is told before this one sees the request.
+    await ctx.route('**/*', async (route: Route) => {
+      const request = route.request();
+      if (/^(GET|HEAD|OPTIONS)$/.test(request.method())) return route.fallback();
+      const { origin, pathname } = new URL(request.url());
+      if (!this.answered) this.usual.add(origin + pathname);
+      else if (!this.usual.has(origin + pathname)) this.of(OWN_MEASUREMENT).hits++;
+      // Nothing the visit does is written down anywhere, the answer included.
+      return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+    });
     await ctx.route(
       (url) => TAG_SERVICES.some((s) => s.hit.source !== '^$' && s.hit.test(url.href)),
       async (route: Route) => {
@@ -159,6 +190,7 @@ export async function consentVisit(
     const index = names.findIndex(isAccept);
     const selector = `[data-jourilo-consent="${Math.max(0, index)}"]`;
     if (index < 0) return { url, notice: { selector, accept: null }, before, after: before };
+    watch.answered = true;
     await page.locator(selector).click({ timeout: 5000 });
     await page.waitForTimeout(settle);
     let after = watch.snapshot();
