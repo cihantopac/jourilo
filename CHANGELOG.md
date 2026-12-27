@@ -20,6 +20,11 @@ All notable changes are documented here. The project follows [Semantic Versionin
   Matomo, Plausible, PostHog, Mixpanel, Amplitude). Their reports are answered in the browser and never sent, so the visit
   leaves no trace in the statistics. Off by default. Rules: `jourilo/tracking-before-consent`, `jourilo/tracking-failed`,
   `jourilo/tracking-silent` and `jourilo/tracking-not-started` (the last two for a person to check).
+- **`--try`: does anything happen?** Presses up to 12 buttons on each of the first 3 pages and uses the search, as a visitor
+  would. A control is called dead only after two presses on two fresh loads changed nothing: no markup, address, focus,
+  scroll position, request, window or pixel. Controls that send, delete or pay are not pressed, and requests that change
+  data are stopped in the browser. Off by default. Rules: `jourilo/control-does-nothing`, `jourilo/control-covered`,
+  `jourilo/search-error`, `jourilo/search-no-reaction`, `jourilo/search-nothing-found`.
 - `jourilo/label-ignored`: an `aria-label` that says more than the text on an element that may not have a name (minor).
 
 ### Changed

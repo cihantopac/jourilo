@@ -10,6 +10,7 @@ export type ProgressPhase =
   | 'metrics'
   | 'forms'
   | 'consent'
+  | 'try'
   | 'rules'
   | 'report';
 

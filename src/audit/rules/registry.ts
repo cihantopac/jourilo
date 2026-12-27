@@ -318,6 +318,36 @@ export const RULES: RuleInfo[] = [
   ),
   rule('jourilo/failed-requests', 'reliability', 'defect', 'varies', 'First-party requests failed', []),
   rule(
+    'jourilo/control-does-nothing',
+    'usability',
+    'defect',
+    'moderate',
+    'A button does nothing when it is pressed',
+    ['Nielsen usability heuristic #1'],
+  ),
+  rule(
+    'jourilo/control-covered',
+    'usability',
+    'defect',
+    'serious',
+    'A button cannot be pressed because something lies over it',
+    ['Nielsen usability heuristic #1'],
+  ),
+  rule('jourilo/search-error', 'usability', 'defect', 'serious', 'The search ends in an error page', [
+    'Nielsen usability heuristic #1',
+  ]),
+  rule('jourilo/search-no-reaction', 'usability', 'defect', 'serious', 'The search does nothing', [
+    'Nielsen usability heuristic #1',
+  ]),
+  rule(
+    'jourilo/search-nothing-found',
+    'usability',
+    'needs-review',
+    'moderate',
+    'Needs manual review: the search does not find a word of the site itself',
+    ['Nielsen usability heuristic #1'],
+  ),
+  rule(
     'jourilo/tracking-before-consent',
     'reliability',
     'defect',

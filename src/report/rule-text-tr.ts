@@ -104,6 +104,33 @@ export const RULE_TEXT_TR: Record<string, RuleTextTr> = {
     recommendation:
       'Metni çevirin. Bilerek başka dildeyse o dili öğenin üzerine yazın (ör. <span lang="en">).',
   },
+  'jourilo/control-does-nothing': {
+    title: 'Bir düğme basınca hiçbir şey yapmıyor',
+    impact: 'Ziyaretçi basar, bekler, yeniden basar ve sitenin bozuk olduğunu düşünür.',
+    recommendation:
+      'Düğmeyi işine bağlayın ya da kaldırın. İş henüz hazır değilse düğmeyi kapatın ve nedenini yazın.',
+  },
+  'jourilo/control-covered': {
+    title: 'Üstünde başka bir şey olduğu için basılamayan bir düğme var',
+    impact: 'Basış üstteki öğeye gider, düğme hiç yanıt vermez.',
+    recommendation:
+      'Üstteki öğeyi taşıyın ya da kapatın ya da tıklamayı alttakine geçirin (pointer-events: none).',
+  },
+  'jourilo/search-error': {
+    title: 'Arama hata sayfasıyla bitiyor',
+    impact: 'Arama yapan kişi ne istediğini bilir; yanıt alamayınca gider.',
+    recommendation: 'Sitenizde geçen bir sözcüğü arayın ve isteğin nereye gittiğini izleyin.',
+  },
+  'jourilo/search-no-reaction': {
+    title: 'Arama hiçbir şey yapmıyor',
+    impact: 'Arama yapan kişi ne istediğini bilir; yanıt alamayınca gider.',
+    recommendation: 'Sitenizde geçen bir sözcüğü arayın ve isteğin nereye gittiğini izleyin.',
+  },
+  'jourilo/search-nothing-found': {
+    title: 'Elle incelenmeli: arama, sitenin kendi sözcüğünü bulamıyor',
+    impact: 'Arama yapan kişi ne istediğini bilir; yanıt alamayınca gider.',
+    recommendation: 'Sitenizde geçen bir sözcüğü arayın ve isteğin nereye gittiğini izleyin.',
+  },
   'jourilo/tracking-before-consent': {
     title: 'Ziyaretçiler çerez kutusunu yanıtlamadan ölçülüyor',
     impact: 'Sorunun bir etkisi kalmaz: "hayır" diyen kişi zaten ölçülmüştür.',

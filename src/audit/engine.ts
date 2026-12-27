@@ -23,6 +23,7 @@ import {
   proxyLimitation,
 } from '../browser/session.js';
 import { requestLimitations, type TargetHeaders, targetHeaders } from '../browser/target-headers.js';
+import { searchWord, TRY_CAP, tryPage } from '../browser/try-page.js';
 import { toMetrics } from '../browser/vitals.js';
 import { conversionFindings } from '../conversion/rules.js';
 import { applyDismissals, loadDismissals } from '../core/dismissals.js';
@@ -56,6 +57,7 @@ import { crawl, explicitRobotsOverrides, robotsOverrideLimitation } from '../dis
 import type { ExperienceContext } from '../integrations/context.js';
 import { designFindings, respectLockedBrand } from '../integrations/design-rules.js';
 import { formScreenshotFile, probeFormValidation } from '../journeys/forms.js';
+import { installRequestGuard } from '../journeys/request-guard.js';
 import { runJourney } from '../journeys/runner.js';
 import { testData } from '../journeys/safety.js';
 import type { JourneySpec } from '../journeys/schema.js';
@@ -70,7 +72,7 @@ import {
   widgetFindings,
 } from './rules/accessibility.js';
 import { performanceFindings, reliabilityFindings, responsiveFindings } from './rules/experience.js';
-import { consentFindings } from './rules/measurement.js';
+import { consentFindings, tryFindings } from './rules/measurement.js';
 import { staleServerSuspect } from './stale-server.js';
 
 export type Rule = (obs: PageObservation) => Finding[];
@@ -145,6 +147,8 @@ export interface AuditOptions {
   allowSubmit?: boolean;
   /** `--consent`: one more visit that accepts the cookie notice and watches the measurement tags. */
   consent?: boolean;
+  /** `--try`: press the buttons and use the search of the first pages, without sending anything that changes data. */
+  tryPages?: boolean;
   /** Discovery only: capture inventory, skip axe, keyboard walk, forms and rules. */
   inventoryOnly?: boolean;
   /** Visits per page × viewport for lab metrics (median reported). Default 1. */
@@ -187,6 +191,9 @@ function untilStopped<T>(p: Promise<T>, signal: AbortSignal | undefined): Promis
     p.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
   });
 }
+
+/** Pages whose buttons are pressed with `--try`. */
+const TRY_PAGES = 3;
 
 /** How long the page (or form probe, or metrics visit) in progress may still take once a stop is requested. */
 export const STOP_GRACE_MS = 3000;
@@ -685,7 +692,64 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
         );
       }
 
-      // 4. The visit that says yes to the cookie notice. Its reports to measurement services never leave the browser.
+      // 4. Use the pages as a visitor would. The request guard keeps it to looking: no form post, no purchase.
+      if (opts.tryPages && !opts.inventoryOnly) {
+        const vp = opts.viewports.find((v) => !v.hasTouch) ?? opts.viewports[0]!;
+        const pages = observations.filter((o) => o.viewport.name === vp.name && (o.status ?? 200) < 400);
+        let searched = false;
+        for (const [i, o] of pages.slice(0, TRY_PAGES).entries()) {
+          halt();
+          progress({
+            phase: 'try',
+            message: `  try      ${o.url}`,
+            done: i,
+            total: Math.min(pages.length, TRY_PAGES),
+            url: o.url,
+          });
+          const ctx = await newContext(browser, vp, {
+            runDir,
+            timeoutMs: opts.timeoutMs,
+            ...(opts.locale ? { locale: opts.locale } : {}),
+            ...(storageState ? { storageState } : {}),
+            ...browsing,
+          });
+          const page = await ctx.newPage();
+          await installRequestGuard(page, {
+            origin: new URL(o.finalUrl).origin,
+            hostClass,
+            allowSubmit: false,
+            allowDestructive: false,
+            mode: 'read-only',
+          });
+          const inv = o.probe?.inventory;
+          const form = searched ? undefined : inv?.forms.find((f) => f.purpose === 'search');
+          const field = form?.fields.find((f) => /^(search|text)$/.test(f.type));
+          const word = searchWord(
+            [...(inv?.headings ?? []).map((h) => h.text), ...(inv?.links ?? []).map((l) => l.text)],
+            target.hostname,
+          );
+          const work = tryPage(page, o.finalUrl, {
+            timeoutMs: opts.timeoutMs,
+            search: field && word ? { selector: field.selector, word } : null,
+          });
+          try {
+            const tried = await withinGrace(work, signal, () => ctx.close());
+            if (tried.search) searched = true;
+            formFindings.push(...tryFindings({ ...tried, url: o.url }, vp.name, o.screenshot ?? undefined));
+          } catch (err) {
+            if (err instanceof AuditStopped) throw err;
+            limitations.push(`${o.url} was not tried out: ${(err as Error).message.split('\n')[0]}`);
+          } finally {
+            await ctx.close().catch(() => undefined);
+          }
+        }
+        if (pages.length > TRY_PAGES)
+          limitations.push(
+            `Buttons were pressed on the first ${TRY_PAGES} of ${pages.length} pages, at most ${TRY_CAP} on each.`,
+          );
+      }
+
+      // 5. The visit that says yes to the cookie notice. Its reports to measurement services never leave the browser.
       const start = observations.find((o) => (o.status ?? 200) < 400);
       if (opts.consent && !opts.inventoryOnly && start) {
         halt();

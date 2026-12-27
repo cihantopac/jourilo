@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lamp shop</title><style>body{font:16px/1.5 system-ui;margin:24px}button{min-height:44px;padding:0 16px;margin:4px}button:active{background:#ccc}.box{position:relative;display:inline-block}.veil{position:absolute;inset:0}#panel[hidden]{display:none}</style></head><body><main><h1>Lamps for reading corners</h1>
+<form role="search" action="/found" method="get"><label>Search <input type="search" name="q" id="q"></label></form>
+<button type="button" id="opens" aria-expanded="false" aria-controls="panel">Show sizes</button>
+<div id="panel" hidden>Small and large</div>
+<button type="button" id="dead">Compare lamps</button>
+<button type="button" id="late">Load more lamps</button>
+<div class="box"><button type="button" id="under">Ask a question</button><div class="veil"></div></div>
+<button type="button" id="remove">Delete my list</button>
+<button type="button" id="chosen" aria-pressed="true">Light theme</button>
+<button type="button" id="off" disabled>Sold out</button>
+<button type="button" id="posts">Save this lamp</button>
+<a href="#" id="nowhere">Care guide</a>
+<p id="more"></p></main><script>
+const $=(i)=>document.getElementById(i);
+$('opens').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('opens').setAttribute('aria-expanded',String(!p.hidden));};
+$('late').onclick=()=>setTimeout(()=>{$('more').textContent='Two more lamps';},300);
+$('remove').onclick=()=>fetch('/changed',{method:'POST'});
+$('posts').onclick=()=>fetch('/changed',{method:'POST'});
+$('nowhere').onclick=(e)=>e.preventDefault();
+</script></body></html>
