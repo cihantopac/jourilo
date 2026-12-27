@@ -43888,11 +43888,23 @@ var STATE = `(controls, mode) => {
     if (outer.length) { d = outer[outer.length - 1]; unlabelled = true; }
   }
   window.__jouriloDialog = d;
+  // A chat box in the corner leaves the page usable, so Tab may leave it. A dialog blocks the page when it says so, or
+  // when a layer over most of the screen takes the pointer beside it.
+  const blocks = !!d && (unlabelled || d.getAttribute('aria-modal') === 'true' || d.matches(':modal') || [[0.02, 0.5], [0.98, 0.5], [0.5, 0.02], [0.5, 0.98], [0.02, 0.02], [0.98, 0.98]].some(([fx, fy]) => {
+    let hit = document.elementFromPoint(innerWidth * fx, innerHeight * fy);
+    if (!hit || d.contains(hit)) return false;
+    for (; hit && hit !== document.body; hit = hit.parentElement) {
+      const r = hit.getBoundingClientRect();
+      if (getComputedStyle(hit).position === 'fixed' && r.width * r.height >= innerWidth * innerHeight * 0.8) return true;
+    }
+    return false;
+  }));
   const ae = document.activeElement;
   const controlled = controls ? controls.split(/\\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
   const focusables = d ? Array.from(d.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])')).filter(visible).length : 0;
   return {
     dialogOpen: !!d,
+    blocks,
     unlabelled,
     focusInDialog: !!d && !!ae && d.contains(ae),
     focusables,
@@ -44204,7 +44216,7 @@ async function checkWidgets(page) {
           "dialog-focus-not-moved",
           `After opening, focus stayed on ${after.activeSelector ?? "the page"} instead of moving into the dialog.`
         );
-      } else {
+      } else if (after.blocks) {
         for (let k = 0; k <= after.focusables; k++) await page.keyboard.press("Tab");
         await page.evaluate(WAIT_FOCUS_STABLE).catch(() => void 0);
         const tabbed = await state(t.controls, "same");
@@ -45302,6 +45314,7 @@ function collapse(members, key) {
 
 // src/conversion/rules.ts
 var VAGUE = lexicon("vagueCta", { exact: true });
+var SAYS_NEED = /\*|\b(optional|required|mandatory|facultatif|obligatoire|opcional|obligatorio|obrigatório|facoltativo|obbligatorio|optioneel|verplicht|pflichtfeld|freiwillig)\b|isteğe bağlı|zorunlu|opsiyonel/iu;
 var GENERIC_H1 = new RegExp(`^\\s*${lexiconSource("genericHeadline")}`, "iu");
 function isLandingPath(url) {
   const p = pathOf2(url).split("?")[0];
@@ -45497,7 +45510,9 @@ function formFriction(obs, form) {
     );
   }
   const required = visible.filter((f) => f.required).length;
-  if (visible.length >= 4 && required === 0 && form.purpose !== "search") {
+  const open = visible.filter((f) => !/^(email|password|checkbox|radio)$/.test(f.type));
+  const said = visible.some((f) => SAYS_NEED.test(`${f.label ?? ""} ${f.placeholder ?? ""}`));
+  if (visible.length >= 4 && open.length >= 3 && required === 0 && !said && form.purpose !== "search") {
     out.push(
       makeFinding({
         ruleId: "ux/required-fields-unmarked",

@@ -127,11 +127,23 @@ const STATE = `(controls, mode) => {
     if (outer.length) { d = outer[outer.length - 1]; unlabelled = true; }
   }
   window.__jouriloDialog = d;
+  // A chat box in the corner leaves the page usable, so Tab may leave it. A dialog blocks the page when it says so, or
+  // when a layer over most of the screen takes the pointer beside it.
+  const blocks = !!d && (unlabelled || d.getAttribute('aria-modal') === 'true' || d.matches(':modal') || [[0.02, 0.5], [0.98, 0.5], [0.5, 0.02], [0.5, 0.98], [0.02, 0.02], [0.98, 0.98]].some(([fx, fy]) => {
+    let hit = document.elementFromPoint(innerWidth * fx, innerHeight * fy);
+    if (!hit || d.contains(hit)) return false;
+    for (; hit && hit !== document.body; hit = hit.parentElement) {
+      const r = hit.getBoundingClientRect();
+      if (getComputedStyle(hit).position === 'fixed' && r.width * r.height >= innerWidth * innerHeight * 0.8) return true;
+    }
+    return false;
+  }));
   const ae = document.activeElement;
   const controlled = controls ? controls.split(/\\s+/).map((id) => document.getElementById(id)).filter(Boolean) : [];
   const focusables = d ? Array.from(d.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])')).filter(visible).length : 0;
   return {
     dialogOpen: !!d,
+    blocks,
     unlabelled,
     focusInDialog: !!d && !!ae && d.contains(ae),
     focusables,
@@ -164,6 +176,8 @@ export const WAIT_FOCUS_STABLE = `new Promise((resolve) => {
 
 type State = {
   dialogOpen: boolean;
+  /** The page behind the dialog cannot be used while it is open (not reported by the "same" mode). */
+  blocks?: boolean;
   unlabelled: boolean;
   focusInDialog: boolean;
   /** Focus sits on an empty focus-guard sentinel (only reported by the "same" mode). */
@@ -541,7 +555,7 @@ export async function checkWidgets(page: Page): Promise<WidgetCheck> {
           'dialog-focus-not-moved',
           `After opening, focus stayed on ${after.activeSelector ?? 'the page'} instead of moving into the dialog.`,
         );
-      } else {
+      } else if (after.blocks) {
         // A modal layer must keep Tab inside it while it is open.
         for (let k = 0; k <= after.focusables; k++) await page.keyboard.press('Tab');
         await page.evaluate(WAIT_FOCUS_STABLE).catch(() => undefined);

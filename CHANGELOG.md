@@ -29,6 +29,9 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ### Changed
 
+- `jourilo/dialog-focus-containment` is for dialogs that block the page. A chat box in the corner may be left with Tab.
+- `ux/required-fields-unmarked` leaves out e-mail, password and tick boxes, which everyone knows are needed, and forms whose
+  labels say what is optional or required.
 - **Fewer items for a person.** On six scans of real sites (36 pages) the items Jourilo left undecided went from 160 to 18:
   - Contrast is also measured from the rendered pixels when the background is a pseudo-element, when text partly overlaps
     another element or shares its element with an image, and after moving text out from under a sticky bar.

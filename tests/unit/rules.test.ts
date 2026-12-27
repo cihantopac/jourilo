@@ -779,3 +779,47 @@ describe('fingerprint page identity', () => {
     expect(fp('https://x.test/')).toBe(fp('https://x.test'));
   });
 });
+
+describe('required fields', () => {
+  const field = (type: string, label: string) => ({
+    selector: `#${label}`,
+    type,
+    name: label,
+    label,
+    required: false,
+    autocomplete: null,
+  });
+  const page = probe();
+  const flagged = (fields: ReturnType<typeof field>[]) =>
+    conversionFindings(
+      obs({
+        probe: {
+          ...page,
+          inventory: {
+            ...page.inventory,
+            forms: [
+              {
+                selector: 'form',
+                purpose: 'contact',
+                action: null,
+                method: 'post',
+                submitText: 'Send',
+                fields,
+              },
+            ],
+          },
+        },
+      }),
+    ).some((f) => f.ruleId === 'ux/required-fields-unmarked');
+  const name = field('text', 'Name');
+  const email = field('email', 'Email');
+  const topic = field('text', 'Topic');
+  const message = field('textarea', 'Message');
+
+  it('are missed only where a person cannot know them', () => {
+    expect(flagged([name, email, topic, message])).toBe(true);
+    expect(flagged([name, email, field('text', 'Topic (optional)'), message])).toBe(false);
+    expect(flagged([field('text', 'Ad *'), email, topic, message])).toBe(false);
+    expect(flagged([name, email, field('password', 'Password'), field('checkbox', 'I accept')])).toBe(false);
+  });
+});

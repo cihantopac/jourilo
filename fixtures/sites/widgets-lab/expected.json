@@ -209,6 +209,11 @@
       "rule": "jourilo/menu-focus-return",
       "path": "/menu-nav",
       "why": "an always-visible role=\"menu\" site nav is not the popup of the menu button without aria-controls; only the opened menu is judged"
+    },
+    {
+      "rule": "jourilo/dialog-focus-containment",
+      "path": "/chat-box",
+      "why": "a corner box without aria-modal or a layer over the page is not modal; Tab may leave it (real-site false positive, 2026-12-28)"
     }
   ],
   "maxDefects": {
@@ -230,6 +235,6 @@
     ]
   },
   "audit": {
-    "maxPages": 24
+    "maxPages": 25
   }
 }

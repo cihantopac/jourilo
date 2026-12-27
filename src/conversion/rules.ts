@@ -8,6 +8,9 @@ import { lexicon, lexiconSource } from '../core/lexicon.js';
 import type { Finding, FormInfo } from '../core/types.js';
 
 const VAGUE = lexicon('vagueCta', { exact: true });
+/** A label that says whether its field may stay empty. */
+const SAYS_NEED =
+  /\*|\b(optional|required|mandatory|facultatif|obligatoire|opcional|obligatorio|obrigatório|facoltativo|obbligatorio|optioneel|verplicht|pflichtfeld|freiwillig)\b|isteğe bağlı|zorunlu|opsiyonel/iu;
 const GENERIC_H1 = new RegExp(`^\\s*${lexiconSource('genericHeadline')}`, 'iu');
 
 export function isLandingPath(url: string): boolean {
@@ -234,7 +237,10 @@ function formFriction(obs: PageObservation, form: FormInfo): Finding[] {
     );
   }
   const required = visible.filter((f) => f.required).length;
-  if (visible.length >= 4 && required === 0 && form.purpose !== 'search') {
+  // Everyone knows that an e-mail address, a password and the terms are needed; the question is open for the others.
+  const open = visible.filter((f) => !/^(email|password|checkbox|radio)$/.test(f.type));
+  const said = visible.some((f) => SAYS_NEED.test(`${f.label ?? ''} ${f.placeholder ?? ''}`));
+  if (visible.length >= 4 && open.length >= 3 && required === 0 && !said && form.purpose !== 'search') {
     out.push(
       makeFinding({
         ruleId: 'ux/required-fields-unmarked',
