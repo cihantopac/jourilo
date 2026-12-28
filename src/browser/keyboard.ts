@@ -300,6 +300,8 @@ async function heldFocus(page: Page, tabKey: string, selectors: string[]): Promi
   return inModal ? null : [...set];
 }
 
+const HAS_FOCUS = '(el) => el.getRootNode().activeElement === el';
+
 // Tab moves inside an embedded page while the document's active element stays the frame.
 const IS_FRAME = '(el) => !!el && /^i?frame$/i.test(el.tagName)';
 const FRAME_PRESSES = 60;
@@ -448,13 +450,15 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
     // The new stop's focused state is recorded first: the comparison below may blur it for a moment.
     const isNewStop = !!data && !noMove && !stops.some((s) => s.selector === data.selector);
     // Focus in a frame shows inside the embedded page, so the frame element itself is not judged.
-    const curFocused =
+    let curFocused =
       isNewStop && !isFrame
         ? ((await handle.evaluate(inPage(FOCUS_STYLES)).catch(() => null)) as string[] | null)
         : null;
     // A picture of every stop was most of the walk's time on a machine without a graphics card.
     const curShotSkipped = !!curFocused && (await showsInStyles(handle, curFocused));
     const curShot = curFocused && !curShotSkipped ? await shotAround(page, data!.rect) : null;
+    // A page can take focus away on its own (a demo or a chat that starts): what was read then is not a focused state.
+    if (curFocused && !(await handle.evaluate(inPage(HAS_FOCUS)).catch(() => false))) curFocused = null;
 
     // The previous stop is now unfocused: compare its styles to what we recorded while it had focus.
     if (prevHandle && prevFocused && stops.length) {

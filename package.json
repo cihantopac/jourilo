@@ -1,6 +1,6 @@
 {
   "name": "jourilo",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Open-source UX, accessibility and conversion auditor. Walks your product in a real browser, shows the evidence and proves every fix. CLI + Claude Code plugin.",
   "license": "Apache-2.0",
   "type": "module",

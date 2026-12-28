@@ -4,6 +4,8 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-28
+
 ### Changed
 
 - **Faster keyboard walk.** Every focus stop was photographed, although the picture only matters when the element's own
@@ -14,7 +16,8 @@ All notable changes are documented here. The project follows [Semantic Versionin
 - **An embedded page is no longer called a keyboard trap.** While Tab moves between the controls inside an `<iframe>` (a
   map, a video, a live demo), the page's focused element stays the frame, and `jourilo/keyboard-trap` reported that as
   held focus. The walk now goes through the frame; it is a trap only when focus is still inside after 60 presses.
-- `jourilo/focus-visible` no longer judges the frame element: focus shows inside the embedded page.
+- `jourilo/focus-visible` no longer judges the frame element: focus shows inside the embedded page. It also leaves out a
+  stop whose focus the page took away while it was being looked at.
 
 ## [1.8.0] - 2026-12-28
 

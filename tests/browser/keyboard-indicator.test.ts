@@ -88,4 +88,32 @@ describe('focus indicators of a keyboard walk', () => {
     expect(walk.trap?.selectors.join()).toContain('demo');
     await page.close();
   });
+
+  it('does not judge a stop whose focus the page took away meanwhile', async () => {
+    const page = await browser.newPage();
+    await page.setContent(`<!doctype html><html lang="en"><head><title>Taken</title></head><body>
+      <button id="one">One</button><button id="two">Two</button><button id="three">Three</button>
+      <div id="taker" tabindex="-1">Taker</div></body></html>`);
+    // Focus moves as soon as the walk has read which element it is on.
+    const evaluateHandle = page.evaluateHandle.bind(page);
+    let reads = 0;
+    page.evaluateHandle = (async (source: string) => {
+      const handle = await evaluateHandle(source);
+      if (source === 'document.activeElement' && ++reads === 2) {
+        const evaluate = handle.evaluate.bind(handle);
+        let calls = 0;
+        handle.evaluate = (async (fn: never, arg: never) => {
+          const value = await evaluate(fn, arg);
+          if (++calls === 2) await page.evaluate('document.getElementById("taker").focus()');
+          return value;
+        }) as typeof handle.evaluate;
+      }
+      return handle;
+    }) as typeof page.evaluateHandle;
+    const walk = await keyboardWalk(page);
+    const two = walk.stops.find((s) => s.selector.endsWith('#two'));
+    expect(two).toBeDefined();
+    expect(two?.indicatorChecked).toBe(false);
+    await page.close();
+  });
 });
