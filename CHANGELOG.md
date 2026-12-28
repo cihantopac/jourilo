@@ -4,6 +4,8 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
 ### Added
 
 - **Text in another language than the page (WCAG 3.1.1, 3.1.2).** Three rules, for English, Turkish, German, Spanish,
