@@ -38,6 +38,7 @@ function fakeContext(links: Record<string, string[]>): BrowserContext {
         goto: async (u: string) => {
           current = u;
         },
+        on: () => undefined,
         waitForLoadState: async () => undefined,
         url: () => current,
         evaluate: async () =>

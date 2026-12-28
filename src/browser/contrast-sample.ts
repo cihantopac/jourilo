@@ -231,7 +231,12 @@ export async function sampleContrast(page: Page, target: string): Promise<Contra
         return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
       })
       .catch(() => false);
-    if (!inView) await locator.scrollIntoViewIfNeeded({ timeout: 2000 });
+    // Not scrollIntoViewIfNeeded: it waits for the element to stand still, which one that floats or pulses never does.
+    // The screenshot below stops animations before it looks.
+    if (!inView)
+      await locator.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }), undefined, {
+        timeout: 2000,
+      });
     const read = () =>
       page.evaluate(`(${String(readNodeStyle)})(${JSON.stringify(target)})`) as Promise<NodeStyle | null>;
     let style = await read();

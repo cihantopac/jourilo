@@ -4,6 +4,23 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+### Added
+
+- **What is being done, while it is being done.** With `--json`, `step` progress lines say what happens to the page that is
+  open (`find`, `look`, `picture`, `contrast`, `keyboard`, `widgets`), and a `picture` line names the file of the first
+  screen as soon as it is written; the first one comes while pages are still being looked for. A program can show the site during the run. The plain output is unchanged.
+
+### Changed
+
+- **Faster on sites that never go quiet.** A page that keeps a request open (a tracking call nobody answers, a long poll)
+  used to cost 5 seconds in every capture and 3 on every page the crawl opened. The first such page is still waited for in
+  full; later pages of the run do not wait for the same addresses again. Scripts, styles, images, fonts and every request not
+  seen before are waited for as before.
+- Contrast is measured on elements that float or pulse. Jourilo used to wait 2 seconds for each to stand still and then
+  leave it for a person.
+
 ## [1.7.0] - 2026-12-28
 
 ### Added

@@ -15,6 +15,7 @@ import type { PageInventory, Rect, Viewport } from '../core/types.js';
 import { type BlockedRequest, installRequestGuard } from '../journeys/request-guard.js';
 import { CONTRAST_BUDGET_MS, type ContrastSample, sampleNodes } from './contrast-sample.js';
 import { decideNames } from './decide-names.js';
+import { type Restless, type Traffic, waitForIdle, watchTraffic } from './idle.js';
 import PROBE_SOURCE from './inpage/probe.js?raw';
 import { type KeyboardWalk, keyboardWalk } from './keyboard.js';
 import { asJourilo, inpageSource, isOwnConsoleMessage, isOwnException } from './own-activity.js';
@@ -185,7 +186,14 @@ export interface CaptureOptions {
   ignoreHttpsErrors?: boolean;
   /** `--wait-for`: capture only once this selector's first match is visible (or `timeoutMs` has passed). */
   waitFor?: string;
+  /** What kept earlier pages of this run from going idle; filled and read by every capture that shares it. */
+  restless?: Restless;
+  /** Called when a page's capture moves on to its next step, and when its first screen has been photographed. */
+  onStep?: (step: CaptureStep, picture?: string) => void;
 }
+
+/** What is being done with the page: its text and code read, contrast measured, keys pressed, widgets operated. */
+export type CaptureStep = 'look' | 'picture' | 'contrast' | 'keyboard' | 'widgets';
 
 export async function newContext(
   browser: Browser,
@@ -295,11 +303,13 @@ export function observe(
 }
 
 /** Returns whether the network went idle within the settle window. */
-async function settle(page: Page, timeoutMs: number): Promise<boolean> {
-  const networkIdle = await page
-    .waitForLoadState('networkidle', { timeout: Math.min(timeoutMs, 5000) })
-    .then(() => true)
-    .catch(() => false);
+async function settle(
+  page: Page,
+  timeoutMs: number,
+  traffic?: Traffic,
+  restless?: Restless,
+): Promise<boolean> {
+  const networkIdle = await waitForIdle(page, timeoutMs, traffic, restless);
   // Fonts and late layout: give the page a short, fixed moment so repeat runs see the same state.
   await page.evaluate('document.fonts ? document.fonts.ready.then(() => true) : true').catch(() => undefined);
   await page.waitForTimeout(300);
@@ -314,9 +324,11 @@ async function settleAfterLoad(
   page: Page,
   timeoutMs: number,
   waitFor?: string,
+  traffic?: Traffic,
+  restless?: Restless,
 ): Promise<{ networkIdle: boolean; found?: boolean }> {
   const found = waitFor ? await waitForElement(page, waitFor, timeoutMs) : undefined;
-  const networkIdle = await settle(page, timeoutMs);
+  const networkIdle = await settle(page, timeoutMs, traffic, restless);
   return found === undefined ? { networkIdle } : { networkIdle, found };
 }
 
@@ -504,6 +516,33 @@ export function captureScreenshotFiles(
   return { full: join('screenshots', `${base}.jpg`), fold: join('screenshots', `${base}-fold.jpg`) };
 }
 
+/** The picture of `firstLook`, relative to the run folder. */
+export const FIRST_LOOK = join('screenshots', 'first-look.jpg');
+
+/**
+ * The page as it looks before the audit has begun, for a program that shows the run. Best effort: null when it cannot
+ * be taken. It is no evidence and is not kept in the run.
+ */
+export async function firstLook(page: Page, runDir: string, mask: string[] = []): Promise<string | null> {
+  try {
+    await asJourilo(page, () =>
+      page.screenshot({
+        path: join(runDir, FIRST_LOOK),
+        type: 'jpeg',
+        quality: EVIDENCE_QUALITY.minimal,
+        animations: 'disabled',
+        caret: 'hide',
+        mask: [...DEFAULT_MASK, ...mask].map((s) => page.locator(s)),
+        maskColor: '#FF00FF',
+        timeout: 5000,
+      }),
+    );
+    return toPosix(FIRST_LOOK);
+  } catch {
+    return null;
+  }
+}
+
 export async function capturePage(
   ctx: BrowserContext,
   url: string,
@@ -514,6 +553,7 @@ export async function capturePage(
   const page = await ctx.newPage();
   const origin = new URL(url).origin;
   const live = observe(page, origin);
+  const traffic = watchTraffic(page);
   const obs: PageObservation = {
     url: redactUrl(url),
     finalUrl: redactUrl(url),
@@ -570,11 +610,12 @@ export async function capturePage(
     obs.loadMs = Date.now() - t0;
     obs.status = response?.status() ?? null;
     obs.finalUrl = redactUrl(page.url());
-    const settled = await settleAfterLoad(page, timeoutMs, opts.waitFor);
+    const settled = await settleAfterLoad(page, timeoutMs, opts.waitFor, traffic, opts.restless);
     obs.load = opts.waitFor
       ? { networkIdle: settled.networkIdle, waitedFor: opts.waitFor, found: settled.found === true }
       : { networkIdle: settled.networkIdle };
     obs.title = excerpt(await page.title(), 160);
+    opts.onStep?.('look');
 
     obs.vitals = (await page.evaluate(READ_VITALS_SCRIPT).catch((e: Error) => {
       obs.errors.push(`vitals: ${e.message.split('\n')[0]}`);
@@ -652,6 +693,7 @@ export async function capturePage(
             obs.foldScreenshot = toPosix(fold);
           }
         });
+        opts.onStep?.('picture', obs.foldScreenshot);
       } catch (e) {
         obs.errors.push(`screenshot: ${(e as Error).message.split('\n')[0]}`);
       }
@@ -660,6 +702,7 @@ export async function capturePage(
     // Sampling scrolls to nodes, which can start lazy loading, so it runs after the screenshots, which show the page
     // as it was captured, and before the keyboard and widget checks.
     if (obs.axe) {
+      if (obs.axe.incomplete.length) opts.onStep?.('contrast');
       obs.axe.ignoredLabels = await decideNames(page, obs.axe.incomplete);
       obs.axe.incomplete = obs.axe.incomplete.filter((i) => i.nodes.length > 0);
       const nodes = obs.axe.incomplete.filter((i) => i.id === 'color-contrast').flatMap((i) => i.nodes);
@@ -681,11 +724,13 @@ export async function capturePage(
       });
       live.ignore(guard.isBlocked);
       obs.blockedActions = guard.blocked;
+      opts.onStep?.('keyboard');
       obs.keyboard = await keyboardWalk(page).catch((e: Error) => {
         obs.errors.push(`keyboard: ${e.message.split('\n')[0]}`);
         return null;
       });
       // Widgets change page state (open/close), so they run last.
+      opts.onStep?.('widgets');
       obs.widgets = await checkWidgets(page).catch((e: Error) => {
         obs.errors.push(`widgets: ${e.message.split('\n')[0]}`);
         return null;

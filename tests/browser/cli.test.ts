@@ -1660,6 +1660,59 @@ describe('cli --wait-for (F31)', () => {
 });
 
 describe('cli structured progress (F35)', () => {
+  it('shows the site while its pages are being found, and leaves that picture out of the run', async () => {
+    const srv = http.createServer((_req, res) =>
+      res
+        .writeHead(200, { 'content-type': 'text/html' })
+        .end('<!doctype html><html lang="en"><head><title>P</title></head><body><h1>Home</h1></body></html>'),
+    );
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', () => r()));
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/`;
+    try {
+      const child = spawn(
+        process.execPath,
+        [
+          cli,
+          'audit',
+          url,
+          '--pages',
+          '2',
+          '--viewports',
+          'desktop',
+          '--no-keyboard',
+          '--json',
+          '--workspace',
+          ws,
+        ],
+        { cwd: root },
+      );
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d) => {
+        stdout += d;
+      });
+      child.stderr.on('data', (d) => {
+        stderr += d;
+      });
+      expect(await new Promise<number | null>((r) => child.on('close', r)), stderr).toBe(0);
+      const steps = stderr
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => JSON.parse(l) as { phase?: string; step?: string; picture?: string; url?: string })
+        .filter((l) => l.phase === 'step');
+      expect(steps.filter((l) => l.step === 'find').map((l) => [l.step, l.url, l.picture])).toEqual([
+        ['find', url, undefined],
+        ['find', url, 'screenshots/first-look.jpg'],
+      ]);
+      const { runDir } = JSON.parse(stdout) as { runDir: string };
+      expect(existsSync(join(runDir, 'screenshots/first-look.jpg'))).toBe(false);
+      expect(readFileSync(join(runDir, 'manifest.json'), 'utf8')).not.toContain('first-look');
+    } finally {
+      srv.closeAllConnections();
+      await new Promise((r) => srv.close(r));
+    }
+  }, 120_000);
+
   interface ProgressLine {
     type: string;
     phase?: string;
@@ -1668,6 +1721,8 @@ describe('cli structured progress (F35)', () => {
     total?: number;
     url?: string;
     viewport?: string;
+    step?: string;
+    picture?: string;
   }
 
   it('audit progress lines carry phase, done and total; manifest.json carries versions and scope', async () => {
@@ -1728,7 +1783,17 @@ describe('cli structured progress (F35)', () => {
         .filter(Boolean)
         .map((l) => JSON.parse(l) as ProgressLine)
         .filter((l) => l.type === 'progress');
-      const phases = ['launch', 'discover', 'setup', 'capture', 'metrics', 'forms', 'rules', 'report'];
+      const phases = [
+        'launch',
+        'discover',
+        'setup',
+        'capture',
+        'step',
+        'metrics',
+        'forms',
+        'rules',
+        'report',
+      ];
       for (const l of lines) expect(phases, l.message).toContain(l.phase);
       expect(lines[0]).toMatchObject({ phase: 'launch', message: 'Starting chromium …' });
 
@@ -1747,6 +1812,14 @@ describe('cli structured progress (F35)', () => {
       ]);
       // The message text is unchanged: the viewport padded to 8, then the redacted URL.
       expect(captures[1]!.message).toBe(`desktop  ${b}`);
+
+      // What happens to each page, and its first screen as soon as it is written.
+      const steps = lines.filter((l) => l.phase === 'step');
+      expect(new Set(steps.map((l) => l.step))).toEqual(new Set(['look', 'picture']));
+      const pictures = steps.filter((l) => l.picture);
+      expect(pictures.map((l) => [l.viewport, l.url])).toEqual(captures.map((l) => [l.viewport, l.url]));
+      const written = JSON.parse(stdout) as { runDir: string };
+      for (const l of pictures) expect(existsSync(join(written.runDir, l.picture!))).toBe(true);
 
       // One extra metrics visit per capture (--runs 2).
       const metrics = lines.filter((l) => l.phase === 'metrics');
