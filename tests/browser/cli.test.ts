@@ -1660,6 +1660,59 @@ describe('cli --wait-for (F31)', () => {
 });
 
 describe('cli structured progress (F35)', () => {
+  it('shows the site while its pages are being found, and leaves that picture out of the run', async () => {
+    const srv = http.createServer((_req, res) =>
+      res
+        .writeHead(200, { 'content-type': 'text/html' })
+        .end('<!doctype html><html lang="en"><head><title>P</title></head><body><h1>Home</h1></body></html>'),
+    );
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', () => r()));
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/`;
+    try {
+      const child = spawn(
+        process.execPath,
+        [
+          cli,
+          'audit',
+          url,
+          '--pages',
+          '2',
+          '--viewports',
+          'desktop',
+          '--no-keyboard',
+          '--json',
+          '--workspace',
+          ws,
+        ],
+        { cwd: root },
+      );
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d) => {
+        stdout += d;
+      });
+      child.stderr.on('data', (d) => {
+        stderr += d;
+      });
+      expect(await new Promise<number | null>((r) => child.on('close', r)), stderr).toBe(0);
+      const steps = stderr
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => JSON.parse(l) as { phase?: string; step?: string; picture?: string; url?: string })
+        .filter((l) => l.phase === 'step');
+      expect(steps.filter((l) => l.step === 'find').map((l) => [l.step, l.url, l.picture])).toEqual([
+        ['find', url, undefined],
+        ['find', url, 'screenshots/first-look.jpg'],
+      ]);
+      const { runDir } = JSON.parse(stdout) as { runDir: string };
+      expect(existsSync(join(runDir, 'screenshots/first-look.jpg'))).toBe(false);
+      expect(readFileSync(join(runDir, 'manifest.json'), 'utf8')).not.toContain('first-look');
+    } finally {
+      srv.closeAllConnections();
+      await new Promise((r) => srv.close(r));
+    }
+  }, 120_000);
+
   interface ProgressLine {
     type: string;
     phase?: string;

@@ -103,7 +103,8 @@ the stop arrived), so do not use the presence of `phase` to tell audit steps fro
 - `step` lines (only with `--json`) say what is being done with a page, for a program that shows the run while it works.
   `step` is `find` (opened to look for links, before the captures), `look` (text and code), `picture`, `contrast`,
   `keyboard` or `widgets`; they carry `url`, and `viewport` during a capture. A `picture` line comes when the first screen
-  has been photographed and names the file, relative to the run folder, in `picture`. With `--evidence minimal` a file may
+  has been photographed and names the file, relative to the run folder, in `picture`. The first `find` step has a
+  `picture` too, the site as it looked before the audit; that file is removed when the pages have been found. With `--evidence minimal` a file may
   be removed again at the end of the run, so copy it if you need it later.
 - `url` (the page the step works on) is redacted like the message, and `viewport` is the viewport name. No secret
   (proxy credentials, `--extra-header` values) is ever part of a progress line.

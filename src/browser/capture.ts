@@ -516,6 +516,33 @@ export function captureScreenshotFiles(
   return { full: join('screenshots', `${base}.jpg`), fold: join('screenshots', `${base}-fold.jpg`) };
 }
 
+/** The picture of `firstLook`, relative to the run folder. */
+export const FIRST_LOOK = join('screenshots', 'first-look.jpg');
+
+/**
+ * The page as it looks before the audit has begun, for a program that shows the run. Best effort: null when it cannot
+ * be taken. It is no evidence and is not kept in the run.
+ */
+export async function firstLook(page: Page, runDir: string, mask: string[] = []): Promise<string | null> {
+  try {
+    await asJourilo(page, () =>
+      page.screenshot({
+        path: join(runDir, FIRST_LOOK),
+        type: 'jpeg',
+        quality: EVIDENCE_QUALITY.minimal,
+        animations: 'disabled',
+        caret: 'hide',
+        mask: [...DEFAULT_MASK, ...mask].map((s) => page.locator(s)),
+        maskColor: '#FF00FF',
+        timeout: 5000,
+      }),
+    );
+    return toPosix(FIRST_LOOK);
+  } catch {
+    return null;
+  }
+}
+
 export async function capturePage(
   ctx: BrowserContext,
   url: string,

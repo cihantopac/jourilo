@@ -44583,6 +44583,27 @@ function captureScreenshotFiles(url, vp, primaryOrigin) {
   const base2 = `${slug(new URL(url).pathname.replace(/^\/$/, "home"), 40)}-${originFreeName(url, primaryOrigin).slice(0, 6)}-${vp.name}`;
   return { full: join7("screenshots", `${base2}.jpg`), fold: join7("screenshots", `${base2}-fold.jpg`) };
 }
+var FIRST_LOOK = join7("screenshots", "first-look.jpg");
+async function firstLook(page, runDir, mask = []) {
+  try {
+    await asJourilo(
+      page,
+      () => page.screenshot({
+        path: join7(runDir, FIRST_LOOK),
+        type: "jpeg",
+        quality: EVIDENCE_QUALITY.minimal,
+        animations: "disabled",
+        caret: "hide",
+        mask: [...DEFAULT_MASK, ...mask].map((s) => page.locator(s)),
+        maskColor: "#FF00FF",
+        timeout: 5e3
+      })
+    );
+    return toPosix(FIRST_LOOK);
+  } catch {
+    return null;
+  }
+}
 async function capturePage(ctx, url, vp, opts) {
   const timeoutMs = opts.timeoutMs ?? 3e4;
   const page = await ctx.newPage();
@@ -45870,6 +45891,7 @@ async function crawl(ctx, start, opts) {
   const visited = /* @__PURE__ */ new Set();
   const page = await ctx.newPage();
   const traffic = watchTraffic(page);
+  let shown = false;
   try {
     while (visited.size < Math.max(opts.maxPages, 3) && visited.size < 30) {
       const next = queue.filter((q) => !visited.has(q.url) && q.depth < opts.maxDepth).sort((a, b) => rankUrl(b.url, b.depth) - rankUrl(a.url, a.depth))[0];
@@ -45883,6 +45905,10 @@ async function crawl(ctx, start, opts) {
         if (new URL(finalUrl).origin !== origin) {
           skipped.push({ url: redactUrl(next.url), reason: `redirects off-origin` });
           continue;
+        }
+        if (!shown) {
+          shown = true;
+          await opts.onFirstPage?.(page, redactUrl(next.url));
         }
         const hrefs = await page.evaluate(
           'Array.from(document.querySelectorAll("a[href]")).map((a) => a.href).slice(0, 400)'
@@ -49017,11 +49043,25 @@ async function runAudit(ws, opts) {
             timeoutMs: opts.timeoutMs,
             policy: session.guard.policy,
             restless,
+            onFirstPage: async (page, url) => {
+              const picture = await firstLook(page, runDir, opts.mask);
+              if (picture)
+                progress({
+                  phase: "step",
+                  message: `  step     find     ${url}`,
+                  url,
+                  step: "find",
+                  picture
+                });
+            },
             onVisit: (url) => progress({ phase: "step", message: `  step     find     ${url}`, url, step: "find" }),
             ...opts.include ? { include: opts.include } : {}
           }),
           signal
-        ).finally(() => ctx.close().catch(() => void 0));
+        ).finally(async () => {
+          await ctx.close().catch(() => void 0);
+          rmSync3(join11(runDir, FIRST_LOOK), { force: true });
+        });
         const discovered = found.pages.map((p) => ({ url: p.url, role: p.role }));
         const robotsSkips = found.skipped.filter((s) => s.reason === "robots.txt").length;
         if (robotsSkips)

@@ -10,7 +10,7 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 - **What is being done, while it is being done.** With `--json`, `step` progress lines say what happens to the page that is
   open (`find`, `look`, `picture`, `contrast`, `keyboard`, `widgets`), and a `picture` line names the file of the first
-  screen as soon as it is written. A program can show the site during the run. The plain output is unchanged.
+  screen as soon as it is written; the first one comes while pages are still being looked for. A program can show the site during the run. The plain output is unchanged.
 
 ### Changed
 

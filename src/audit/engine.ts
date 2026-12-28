@@ -8,6 +8,8 @@ import {
   type CaptureOptions,
   capturePage,
   captureScreenshotFiles,
+  FIRST_LOOK,
+  firstLook,
   measureVitals,
   medianVitals,
   newContext,
@@ -482,12 +484,26 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
             timeoutMs: opts.timeoutMs,
             policy: session.guard.policy,
             restless,
+            onFirstPage: async (page, url) => {
+              const picture = await firstLook(page, runDir, opts.mask);
+              if (picture)
+                progress({
+                  phase: 'step',
+                  message: `  step     find     ${url}`,
+                  url,
+                  step: 'find',
+                  picture,
+                });
+            },
             onVisit: (url) =>
               progress({ phase: 'step', message: `  step     find     ${url}`, url, step: 'find' }),
             ...(opts.include ? { include: opts.include } : {}),
           }),
           signal,
-        ).finally(() => ctx.close().catch(() => undefined));
+        ).finally(async () => {
+          await ctx.close().catch(() => undefined);
+          rmSync(join(runDir, FIRST_LOOK), { force: true });
+        });
         const discovered = found.pages.map((p) => ({ url: p.url, role: p.role }));
         const robotsSkips = found.skipped.filter((s) => s.reason === 'robots.txt').length;
         if (robotsSkips)

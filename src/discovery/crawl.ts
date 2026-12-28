@@ -1,6 +1,6 @@
 // Site discovery for Website Mode: starts at the target, reads robots.txt and sitemap.xml, follows same-origin
 // links found in the rendered DOM and ranks pages by how likely they are part of a key user journey.
-import type { BrowserContext } from 'playwright-core';
+import type { BrowserContext, Page } from 'playwright-core';
 import { type Restless, waitForIdle, watchTraffic } from '../browser/idle.js';
 import { guardedFetchText } from '../core/net-guard.js';
 import { redactUrl } from '../core/redact.js';
@@ -51,6 +51,8 @@ export interface CrawlOptions {
   restless?: Restless;
   /** Called with each page that is opened to look for links. */
   onVisit?: (url: string) => void;
+  /** Called once, with the first page that loaded, before its links are read. */
+  onFirstPage?: (page: Page, url: string) => Promise<void>;
 }
 
 export interface CrawlResult {
@@ -188,6 +190,7 @@ export async function crawl(ctx: BrowserContext, start: string, opts: CrawlOptio
   const visited = new Set<string>();
   const page = await ctx.newPage();
   const traffic = watchTraffic(page);
+  let shown = false;
   try {
     while (visited.size < Math.max(opts.maxPages, 3) && visited.size < 30) {
       const next = queue
@@ -203,6 +206,10 @@ export async function crawl(ctx: BrowserContext, start: string, opts: CrawlOptio
         if (new URL(finalUrl).origin !== origin) {
           skipped.push({ url: redactUrl(next.url), reason: `redirects off-origin` });
           continue;
+        }
+        if (!shown) {
+          shown = true;
+          await opts.onFirstPage?.(page, redactUrl(next.url));
         }
         const hrefs = (await page.evaluate(
           'Array.from(document.querySelectorAll("a[href]")).map((a) => a.href).slice(0, 400)',
