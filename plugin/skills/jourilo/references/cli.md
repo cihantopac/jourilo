@@ -113,6 +113,12 @@ Options:
                        Keep Chromium's own process sandbox (Playwright disables it by default); JOURILO_CHROMIUM_SANDBOX=1
                        does the same. Chromium, Chrome and Edge only (a usage error with Firefox or WebKit). Fails to launch
                        where the system denies the sandbox (containers, some Linux CI kernels)
+  --consent            One more visit that accepts the cookie notice on the first page and checks that measurement
+                       tags start only then, load and report; the reports are answered in the browser and never
+                       sent (only for sites you own or are authorized to test)
+  --try                Press the buttons of the first 3 pages and use the search, and report what does nothing or
+                       cannot be reached; nothing that sends, deletes or pays is pressed, and requests that change
+                       data are stopped in the browser
   --no-forms           Skip the form validation probe
                        (by default, on local hosts, an empty submission is simulated: nothing that sends data
                        leaves the browser, so no database is written; server-side feedback is reported as untested)
@@ -188,6 +194,12 @@ Options:
                        Keep Chromium's own process sandbox (Playwright disables it by default); JOURILO_CHROMIUM_SANDBOX=1
                        does the same. Chromium, Chrome and Edge only (a usage error with Firefox or WebKit). Fails to launch
                        where the system denies the sandbox (containers, some Linux CI kernels)
+  --consent            One more visit that accepts the cookie notice on the first page and checks that measurement
+                       tags start only then, load and report; the reports are answered in the browser and never
+                       sent (only for sites you own or are authorized to test)
+  --try                Press the buttons of the first 3 pages and use the search, and report what does nothing or
+                       cannot be reached; nothing that sends, deletes or pays is pressed, and requests that change
+                       data are stopped in the browser
   --no-forms           Skip the form validation probe
                        (by default, on local hosts, an empty submission is simulated: nothing that sends data
                        leaves the browser, so no database is written; server-side feedback is reported as untested)
@@ -263,6 +275,12 @@ Options:
                        Keep Chromium's own process sandbox (Playwright disables it by default); JOURILO_CHROMIUM_SANDBOX=1
                        does the same. Chromium, Chrome and Edge only (a usage error with Firefox or WebKit). Fails to launch
                        where the system denies the sandbox (containers, some Linux CI kernels)
+  --consent            One more visit that accepts the cookie notice on the first page and checks that measurement
+                       tags start only then, load and report; the reports are answered in the browser and never
+                       sent (only for sites you own or are authorized to test)
+  --try                Press the buttons of the first 3 pages and use the search, and report what does nothing or
+                       cannot be reached; nothing that sends, deletes or pays is pressed, and requests that change
+                       data are stopped in the browser
   --no-forms           Skip the form validation probe
                        (by default, on local hosts, an empty submission is simulated: nothing that sends data
                        leaves the browser, so no database is written; server-side feedback is reported as untested)

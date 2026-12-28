@@ -138,6 +138,11 @@ The deferred minors of 1.3.0 and 1.4.0 and F43 ([RELEASE-1.5.md](RELEASE-1.5.md)
 - **Capture:** contrast sampling time budget.
 - **F43:** warning when the workspace is inside `--repo`.
 
+## Done in 1.7.0
+
+Accuracy on real sites ([RELEASE-1.7.md](RELEASE-1.7.md)): text in another language than the page, `--consent`, `--try`,
+ignored labels, and far fewer items left to a person.
+
 ## Done in 1.6.0
 
 A report redesign and a new README ([RELEASE-1.6.md](RELEASE-1.6.md)); run data is unchanged:

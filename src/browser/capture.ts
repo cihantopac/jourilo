@@ -7,12 +7,14 @@ import { EVIDENCE_QUALITY, type EvidenceMode, FULL_PAGE_MAX_HEIGHT } from '../au
 import { AXE_TAGS } from '../audit/standards.js';
 import { toPosix } from '../core/fs-safety.js';
 import { shortHash, slug } from '../core/hash.js';
+import { checkLanguages, type LanguageCheck, type PageText } from '../core/language.js';
 import { lexiconSources } from '../core/lexicon.js';
 import { GUARD_UPSTREAM_ERROR_HEADER } from '../core/net-guard.js';
 import { excerpt, redactText, redactUrl, redactUrlsIn } from '../core/redact.js';
 import type { PageInventory, Rect, Viewport } from '../core/types.js';
 import { type BlockedRequest, installRequestGuard } from '../journeys/request-guard.js';
 import { CONTRAST_BUDGET_MS, type ContrastSample, sampleNodes } from './contrast-sample.js';
+import { decideNames } from './decide-names.js';
 import PROBE_SOURCE from './inpage/probe.js?raw';
 import { type KeyboardWalk, keyboardWalk } from './keyboard.js';
 import { asJourilo, inpageSource, isOwnConsoleMessage, isOwnException } from './own-activity.js';
@@ -79,6 +81,8 @@ export interface ProbeResult {
     ctas: { selector: string; text: string; background: string; color: string; rect: Rect }[];
   };
   hreflang?: string[];
+  /** Texts in another language than they claim; replaces the raw texts of the probe. */
+  languages?: LanguageCheck;
   undersized: {
     selector: string;
     rect: Rect;
@@ -133,7 +137,13 @@ export interface PageObservation {
   vitalsSpread?: Record<string, [number, number]>;
   vitalsRuns?: number;
   probe: ProbeResult | null;
-  axe: { violations: AxeIssue[]; incomplete: AxeIssue[]; version: string } | null;
+  axe: {
+    violations: AxeIssue[];
+    incomplete: AxeIssue[];
+    version: string;
+    /** Elements whose aria-label says more than their text, on a role that may not have one. */
+    ignoredLabels?: AxeNode[];
+  } | null;
   keyboard: KeyboardWalk | null;
   widgets?: WidgetCheck | null;
   /** Requests the read-only guard aborted while keys were pressed and widgets operated. */
@@ -582,7 +592,12 @@ export async function capturePage(
         obs.errors.push(`probe: ${e.message.split('\n')[0]}`);
         return null;
       })) as ProbeResult | null;
-    if (obs.probe) sanitizeInventory(obs.probe.inventory);
+    if (obs.probe) {
+      sanitizeInventory(obs.probe.inventory);
+      // Only what is foreign is kept: the page's own text has no place in the run data.
+      const { texts, ...rest } = obs.probe as ProbeResult & { texts?: PageText[] };
+      obs.probe = { ...rest, ...(texts ? { languages: checkLanguages(texts) } : {}) };
+    }
 
     if (opts.axe !== false) {
       obs.axe = await runAxe(page).catch((e: Error) => {
@@ -645,6 +660,8 @@ export async function capturePage(
     // Sampling scrolls to nodes, which can start lazy loading, so it runs after the screenshots, which show the page
     // as it was captured, and before the keyboard and widget checks.
     if (obs.axe) {
+      obs.axe.ignoredLabels = await decideNames(page, obs.axe.incomplete);
+      obs.axe.incomplete = obs.axe.incomplete.filter((i) => i.nodes.length > 0);
       const nodes = obs.axe.incomplete.filter((i) => i.id === 'color-contrast').flatMap((i) => i.nodes);
       const { overBudget } = await sampleNodes(page, nodes).catch(() => ({ overBudget: 0 }));
       if (overBudget)

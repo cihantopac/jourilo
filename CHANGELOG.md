@@ -4,6 +4,44 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+### Added
+
+- **Text in another language than the page (WCAG 3.1.1, 3.1.2).** Three rules, for English, Turkish, German, Spanish,
+  French, Italian, Portuguese and Dutch, without a model or a new dependency:
+  - `jourilo/page-language`: `<html lang>` names another language than the page is written in (serious).
+  - `jourilo/text-language`: a sentence that was left untranslated, on the page or in an accessible name (moderate).
+  - `jourilo/text-language-review`: a short text that looks foreign, such as "Read more" on a Turkish page (needs review).
+
+  Names, brands, quotes, addresses, code, links with `hreflang`, `translate="no"` and parts with their own `lang` are left
+  out. Run data keeps only the texts that were reported. Fixture: `fixtures/sites/language-lab`.
+
+- **`--consent`: is anything measured, and only after a yes?** One more visit to the first page accepts the cookie notice and
+  watches the measurement tags (Google Analytics and Ads, Tag Manager, Meta, TikTok, LinkedIn, Clarity, Hotjar, Yandex,
+  Matomo, Plausible, PostHog, Mixpanel, Amplitude). Their reports are answered in the browser and never sent, so the visit
+  leaves no trace in the statistics. Off by default. Rules: `jourilo/tracking-before-consent`, `jourilo/tracking-failed`,
+  `jourilo/tracking-silent` and `jourilo/tracking-not-started` (the last two for a person to check).
+- **`--try`: does anything happen?** Presses up to 12 buttons on each of the first 3 pages and uses the search, as a visitor
+  would. A control is called dead only after two presses on two fresh loads changed nothing: no markup, address, focus,
+  scroll position, request, window or pixel. Controls that send, delete or pay are not pressed, and requests that change
+  data are stopped in the browser. Off by default. Rules: `jourilo/control-does-nothing`, `jourilo/control-covered`,
+  `jourilo/search-error`, `jourilo/search-no-reaction`, `jourilo/search-nothing-found`.
+- `jourilo/label-ignored`: an `aria-label` that says more than the text on an element that may not have a name (minor).
+
+### Changed
+
+- `jourilo/dialog-focus-containment` is for dialogs that block the page. A chat box in the corner may be left with Tab.
+- `ux/required-fields-unmarked` leaves out e-mail, password and tick boxes, which everyone knows are needed, and forms whose
+  labels say what is optional or required.
+- **Fewer items for a person.** On six scans of real sites (36 pages) the items Jourilo left undecided went from 160 to 18:
+  - Contrast is also measured from the rendered pixels when the background is a pseudo-element, when text partly overlaps
+    another element or shares its element with an image, and after moving text out from under a sticky bar.
+  - A control whose visible text is only a symbol, or whose name holds its visible words, is settled.
+  - `conv/competing-ctas` no longer counts cookie answers, language, theme and menu controls, or two buttons to one place.
+  - `conv/unclear-value-proposition` reads the largest sentence of the first screen, not only the `h1`.
+  - `conv/pricing-period-unclear` accepts "no subscription", "one-time" and their like in eight languages.
+
 ## [1.6.0] - 2026-11-16
 
 A report redesign and a rebuilt README. No change to what Jourilo finds. Run data and `RUN_SCHEMA_VERSION` (1) are

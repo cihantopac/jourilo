@@ -8,6 +8,9 @@ import { lexicon, lexiconSource } from '../core/lexicon.js';
 import type { Finding, FormInfo } from '../core/types.js';
 
 const VAGUE = lexicon('vagueCta', { exact: true });
+/** A label that says whether its field may stay empty. */
+const SAYS_NEED =
+  /\*|\b(optional|required|mandatory|facultatif|obligatoire|opcional|obligatorio|obrigatório|facoltativo|obbligatorio|optioneel|verplicht|pflichtfeld|freiwillig)\b|isteğe bağlı|zorunlu|opsiyonel/iu;
 const GENERIC_H1 = new RegExp(`^\\s*${lexiconSource('genericHeadline')}`, 'iu');
 
 export function isLandingPath(url: string): boolean {
@@ -76,7 +79,11 @@ export function conversionFindings(obs: PageObservation): Finding[] {
         ),
       );
     }
-    const distinct = [...new Set(primaryAbove.map((c) => c.text.toLowerCase()))];
+    // Two buttons to one place are one action; cookie answers and language or theme controls are none.
+    const actions = primaryAbove.filter((c) => !c.aside);
+    const distinct = [
+      ...new Map(actions.map((c) => [c.href ?? c.text.toLowerCase(), c.text.toLowerCase()])).values(),
+    ];
     if (distinct.length > 3) {
       out.push(
         hypothesis(
@@ -86,7 +93,7 @@ export function conversionFindings(obs: PageObservation): Finding[] {
           `${distinct.length} different emphasized actions are visible before scrolling: ${distinct.slice(0, 6).join(', ')}.`,
           'Test one primary action with the others visually demoted to secondary.',
           'primary CTA click-through and downstream signup completion',
-          primaryAbove.map((c) => ({
+          actions.map((c) => ({
             type: 'element' as const,
             selector: c.selector,
             rect: c.rect,
@@ -97,7 +104,9 @@ export function conversionFindings(obs: PageObservation): Finding[] {
       );
     }
     const h1 = inv.h1[0];
-    if (!h1 || GENERIC_H1.test(h1) || h1.split(/\s+/).length < 2) {
+    const says = (s: string | undefined, words: number) =>
+      !!s && !GENERIC_H1.test(s) && s.split(/\s+/).length >= words;
+    if (!says(h1, 2) && !says(inv.leadText, 3)) {
       out.push(
         hypothesis(
           obs,
@@ -228,7 +237,10 @@ function formFriction(obs: PageObservation, form: FormInfo): Finding[] {
     );
   }
   const required = visible.filter((f) => f.required).length;
-  if (visible.length >= 4 && required === 0 && form.purpose !== 'search') {
+  // Everyone knows that an e-mail address, a password and the terms are needed; the question is open for the others.
+  const open = visible.filter((f) => !/^(email|password|checkbox|radio)$/.test(f.type));
+  const said = visible.some((f) => SAYS_NEED.test(`${f.label ?? ''} ${f.placeholder ?? ''}`));
+  if (visible.length >= 4 && open.length >= 3 && required === 0 && !said && form.purpose !== 'search') {
     out.push(
       makeFinding({
         ruleId: 'ux/required-fields-unmarked',

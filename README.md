@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/brand/jourilo-wordmark-reversed.svg">
-    <img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/brand/jourilo-wordmark.svg" alt="Jourilo" width="260">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/brand/jourilo-wordmark-reversed.svg">
+    <img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/brand/jourilo-wordmark.svg" alt="Jourilo" width="260">
   </picture>
 </p>
 
@@ -27,8 +27,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-overview-dark.png">
-  <img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-overview.png" alt="The Jourilo report overview: verified defects, root causes, automatic fixes, manual review and hypotheses as separate counts with no overall score, then the Fix first cards, each with its screenshot, severity and likely source file">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-overview-dark.png">
+  <img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-overview.png" alt="The Jourilo report overview: verified defects, root causes, automatic fixes, manual review and hypotheses as separate counts with no overall score, then the Fix first cards, each with its screenshot, severity and likely source file">
 </picture>
 
 ## Journeys
@@ -36,24 +36,24 @@
 Jourilo signs up, checks out and follows calls to action like a person would, with a screenshot of every step. When a
 journey breaks, you see exactly where.
 
-<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-journeys.png" alt="A sign-up journey in nine steps, each with its screenshot: the form is filled in, Submit is clicked and the goal 'leaves the form page' is not met">
+<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-journeys.png" alt="A sign-up journey in nine steps, each with its screenshot: the form is filled in, Submit is clicked and the goal 'leaves the form page' is not met">
 
 ## Evidence
 
 Each finding shows the element on its screenshot, the measured values and one fix; standards, reproduction steps and
 source lines are one click away. The report is a single offline file, in English or Turkish, light or dark.
 
-<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-finding.png" alt="One finding opened: the page scrolls sideways at 390 px, with the overflowing element outlined on the mobile screenshot, the measured widths (640 px against a 390 px viewport), a one-line fix and the remaining detail folded under Details">
+<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-finding.png" alt="One finding opened: the page scrolls sideways at 390 px, with the overflowing element outlined on the mobile screenshot, the measured widths (640 px against a 390 px viewport), a one-line fix and the remaining detail folded under Details">
 
-<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-mobile.png" alt="The report on two phones: English in the light theme and Turkish in the dark theme">
+<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-mobile.png" alt="The report on two phones: English in the light theme and Turkish in the dark theme">
 
 ## Fix & prove
 
 Apply reviewed automatic fixes with `jourilo optimize`, or hand a
-[repair prompt](https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-prompt.png) to your coding
+[repair prompt](https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-prompt.png) to your coding
 agent. `jourilo verify` repeats the same scope and shows what is fixed, new or still present.
 
-<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/report-before-after.png" alt="Before / after: 3 fixed, 0 new, 26 still present, 1 changed severity, with before and after crops of each fixed problem">
+<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/report-before-after.png" alt="Before / after: 3 fixed, 0 new, 26 still present, 1 changed severity, with before and after crops of each fixed problem">
 
 ## Install
 
@@ -66,7 +66,7 @@ jourilo audit http://localhost:3000 --repo .
 `setup` downloads Chromium once; the report lands in `.jourilo/runs/<run-id>/report.html`. The full loop:
 [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
-<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.6.0/docs/assets/workflow.png" alt="Four steps: audit in a real browser, understand by root cause, fix with approved patches or a repair prompt, verify with a before/after run">
+<img src="https://raw.githubusercontent.com/cihantopac/jourilo/v1.7.0/docs/assets/workflow.png" alt="Four steps: audit in a real browser, understand by root cause, fix with approved patches or a repair prompt, verify with a before/after run">
 
 ## Claude Code
 

@@ -69,6 +69,8 @@ export const AUDIT_OPTIONS: OptionSpec = {
   sarif: { type: 'boolean' },
   'no-forms': { type: 'boolean' },
   'allow-submit': { type: 'boolean' },
+  consent: { type: 'boolean' },
+  try: { type: 'boolean' },
   brand: { type: 'string' },
   runs: { type: 'string' },
   'fail-on': { type: 'string' },
@@ -203,6 +205,8 @@ export async function auditCommand(
       mode: repo ? 'repository' : 'website',
       forms: !flag(ctx, 'no-forms'),
       allowSubmit: flag(ctx, 'allow-submit'),
+      consent: flag(ctx, 'consent'),
+      tryPages: flag(ctx, 'try'),
       onProgress: ctx.progress,
       signal: stop.signal,
     };
@@ -343,6 +347,12 @@ export const audit: Command = {
   --deny-local         Refuse local targets (localhost, 127.0.0.1, [::1], *.localhost, *.test) (exit 3); a redirect or request to one is blocked by the network guard and listed in the limitations;
                        JOURILO_DENY_LOCAL=1 does the same. Not available with --browser webkit (exit 3). For hosted integrations; a directory target is still served
 ${networkOptionsHelp(23)}
+  --consent            One more visit that accepts the cookie notice on the first page and checks that measurement
+                       tags start only then, load and report; the reports are answered in the browser and never
+                       sent (only for sites you own or are authorized to test)
+  --try                Press the buttons of the first 3 pages and use the search, and report what does nothing or
+                       cannot be reached; nothing that sends, deletes or pays is pressed, and requests that change
+                       data are stopped in the browser
   --no-forms           Skip the form validation probe
                        (by default, on local hosts, an empty submission is simulated: nothing that sends data
                        leaves the browser, so no database is written; server-side feedback is reported as untested)

@@ -78,6 +78,83 @@ export const RULE_TEXT_TR: Record<string, RuleTextTr> = {
     recommendation:
       'Kimlik bilgisi alanlarındaki yapıştırma engelini (onpaste işleyicileri, paste olayında preventDefault) kaldırın.',
   },
+  'jourilo/label-ignored': {
+    title: 'Ekran okuyucuların okumadığı bir etiket',
+    impact: 'Etiketin anlattığı şey, yazıldığı kişilere ulaşmaz.',
+    recommendation:
+      'Sözcükleri öğenin içine görsel olarak gizli metin olarak koyun ya da öğeye ad alabilen bir rol verin (ör. role="img").',
+  },
+  'jourilo/page-language': {
+    title: 'Sayfanın dili yanlış yazılmış',
+    dynamic: ['recommendation'],
+    impact: 'Ekran okuyucular bütün sayfayı yanlış sesle okur, tarayıcılar da yanlış çeviri önerir.',
+    recommendation: '<html> öğesindeki lang değerini sayfanın gerçek diline çevirin.',
+  },
+  'jourilo/text-language': {
+    title: 'Sayfanın dilinden farklı dilde metin',
+    impact:
+      'Ziyaretçiler anlamayabilecekleri bir cümleyle karşılaşır; ekran okuyucular da onu yanlış telaffuzla okur.',
+    recommendation:
+      'Metni çevirin. Bilerek başka dildeyse o dili öğenin üzerine yazın (ör. <span lang="en">).',
+  },
+  'jourilo/text-language-review': {
+    title: 'Elle incelenmeli: kısa bir metin sayfanın dilinden farklı görünüyor',
+    impact:
+      'Ziyaretçiler anlamayabilecekleri bir cümleyle karşılaşır; ekran okuyucular da onu yanlış telaffuzla okur.',
+    recommendation:
+      'Metni çevirin. Bilerek başka dildeyse o dili öğenin üzerine yazın (ör. <span lang="en">).',
+  },
+  'jourilo/control-does-nothing': {
+    title: 'Bir düğme basınca hiçbir şey yapmıyor',
+    impact: 'Ziyaretçi basar, bekler, yeniden basar ve sitenin bozuk olduğunu düşünür.',
+    recommendation:
+      'Düğmeyi işine bağlayın ya da kaldırın. İş henüz hazır değilse düğmeyi kapatın ve nedenini yazın.',
+  },
+  'jourilo/control-covered': {
+    title: 'Üstünde başka bir şey olduğu için basılamayan bir düğme var',
+    impact: 'Basış üstteki öğeye gider, düğme hiç yanıt vermez.',
+    recommendation:
+      'Üstteki öğeyi taşıyın ya da kapatın ya da tıklamayı alttakine geçirin (pointer-events: none).',
+  },
+  'jourilo/search-error': {
+    title: 'Arama hata sayfasıyla bitiyor',
+    impact: 'Arama yapan kişi ne istediğini bilir; yanıt alamayınca gider.',
+    recommendation: 'Sitenizde geçen bir sözcüğü arayın ve isteğin nereye gittiğini izleyin.',
+  },
+  'jourilo/search-no-reaction': {
+    title: 'Arama hiçbir şey yapmıyor',
+    impact: 'Arama yapan kişi ne istediğini bilir; yanıt alamayınca gider.',
+    recommendation: 'Sitenizde geçen bir sözcüğü arayın ve isteğin nereye gittiğini izleyin.',
+  },
+  'jourilo/search-nothing-found': {
+    title: 'Elle incelenmeli: arama, sitenin kendi sözcüğünü bulamıyor',
+    impact: 'Arama yapan kişi ne istediğini bilir; yanıt alamayınca gider.',
+    recommendation: 'Sitenizde geçen bir sözcüğü arayın ve isteğin nereye gittiğini izleyin.',
+  },
+  'jourilo/tracking-before-consent': {
+    title: 'Ziyaretçiler çerez kutusunu yanıtlamadan ölçülüyor',
+    impact: 'Sorunun bir etkisi kalmaz: "hayır" diyen kişi zaten ölçülmüştür.',
+    recommendation:
+      'Ölçüm kodlarını yalnızca yanıttan sonra yükleyin ya da o ana kadar hiçbir şey göndermeyen kipte başlatın.',
+  },
+  'jourilo/tracking-failed': {
+    title: 'Ölçüm kodu yüklenmiyor',
+    impact: 'Ziyaretler, satışlar ve reklamın sonucu sayılmaz, kimse de fark etmez.',
+    recommendation: 'Kodun adresini ya da kimliğini düzeltin; artık kullanılmıyorsa kaldırın.',
+  },
+  'jourilo/tracking-not-started': {
+    title: 'Elle incelenmeli: izinden sonra hiçbir şey ölçülmüyor görünüyor',
+    impact:
+      'Burada bir ölçüm kodu olması gerekiyorsa, durduğu günden beri bütün ziyaretler istatistiklerde eksiktir.',
+    recommendation:
+      'Çerez kutusunu kendiniz kabul edin ve ziyaretin istatistiklerinizde göründüğünü kontrol edin.',
+  },
+  'jourilo/tracking-silent': {
+    title: 'Ölçüm kodu yükleniyor ama hiçbir şey bildirmiyor',
+    impact: 'Yüklenen kod her kontrol listesinde doğru görünür, istatistikler ise boş kalır.',
+    recommendation:
+      'Kodun kimliğini ve iznin ona iletildiğini kontrol edin (Google için: consent mode "granted").',
+  },
   'jourilo/input-purpose': {
     dynamic: ['recommendation'],
     title: 'Kişisel veri alanlarında autocomplete yok',

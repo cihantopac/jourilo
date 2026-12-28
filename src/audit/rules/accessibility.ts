@@ -1,6 +1,7 @@
 // Accessibility rules: axe-core results mapped to findings, plus Jourilo's own measured checks for things axe
 // does not cover from a static DOM scan (keyboard focus behavior, real tab order, input purpose).
 import type { AxeNode, PageObservation } from '../../browser/capture.js';
+import type { ForeignText } from '../../core/language.js';
 import { excerpt } from '../../core/redact.js';
 import type { Evidence, Finding, Rect, Severity } from '../../core/types.js';
 import { makeFinding } from '../finding.js';
@@ -102,6 +103,46 @@ export function axeFindings(obs: PageObservation): Finding[] {
             .slice(0, 3)
             .map((n) => `\`${n.target}\``)
             .join(', ')}.`,
+        ],
+      }),
+    );
+  }
+  const ignored = obs.axe.ignoredLabels ?? [];
+  if (ignored.length) {
+    out.push(
+      makeFinding({
+        ruleId: 'jourilo/label-ignored',
+        title: 'A label that screen readers do not read',
+        category: 'accessibility',
+        kind: 'defect',
+        severity: 'minor',
+        confidence: 'medium',
+        provenance: 'measured',
+        url: obs.url,
+        viewport: vp,
+        description: `${ignored.length} element(s) without a role, such as a <span>, carry an aria-label that says more than their text. ARIA does not allow a name there, so most screen readers read the text only.`,
+        impact: 'What the label explains does not reach the people it was written for.',
+        recommendation:
+          'Put the words into the element as visually hidden text, or give the element a role that takes a name (e.g. role="img").',
+        standards: [
+          {
+            standard: 'WAI-ARIA 1.2',
+            id: 'namefromprohibited',
+            title: 'Roles which cannot be named',
+            url: 'https://www.w3.org/TR/wai-aria-1.2/#namefromprohibited',
+          },
+        ],
+        evidence: ignored.slice(0, 10).map((n) => ({
+          type: 'element' as const,
+          selector: n.target,
+          snippet: n.html,
+          ...(n.rect ? { rect: n.rect } : {}),
+          ...(obs.screenshot ? { file: obs.screenshot } : {}),
+        })),
+        occurrences: ignored.length,
+        reproduction: [
+          `Open ${obs.url} at the ${vp} viewport.`,
+          `Read \`${ignored[0]!.target}\` with a screen reader and compare it with its aria-label.`,
         ],
       }),
     );
@@ -226,6 +267,92 @@ function pickData(d: Record<string, unknown>): Record<string, unknown> {
 // the report stays readable and source location can match state rules. Older walks only recorded the name.
 const stopSnippet = (s: { markup?: string; name: string }) =>
   s.markup ? excerpt(`${s.markup}${s.name}`, 240) : s.name;
+
+const LANGUAGE_NAMES = {
+  en: 'English',
+  tr: 'Turkish',
+  de: 'German',
+  es: 'Spanish',
+  fr: 'French',
+  it: 'Italian',
+  pt: 'Portuguese',
+  nl: 'Dutch',
+} as const;
+
+/** Text in another language than `lang` says: a whole page (3.1.1) or parts that were left behind (3.1.2). */
+export function languageFindings(obs: PageObservation): Finding[] {
+  const check = obs.probe?.languages;
+  if (!check?.foreign.length) return [];
+  const vp = obs.viewport.name;
+  const shot = obs.screenshot ? { file: obs.screenshot } : {};
+  const evidence = (items: ForeignText[]): Evidence[] =>
+    items.slice(0, 10).map((f) => ({
+      type: 'element' as const,
+      selector: f.selector,
+      rect: f.rect,
+      snippet: excerpt(f.text, 160),
+      data: { source: f.source, declared: f.lang ?? '', detected: f.language },
+      note: `${LANGUAGE_NAMES[f.language]}${f.source === 'text' ? '' : `, in ${f.source}`}`,
+      ...shot,
+    }));
+  const base = { category: 'accessibility', url: obs.url, viewport: vp, provenance: 'heuristic' } as const;
+
+  const pageLang = obs.probe?.inventory.lang ?? '';
+  const count = (language: string) => check.foreign.filter((f) => f.language === language).length;
+  const main = check.foreign.map((f) => f.language).sort((a, b) => count(b) - count(a))[0]!;
+  const ofPage = check.foreign.filter((f) => f.language === main && f.lang === pageLang);
+  if (ofPage.length >= 5 && ofPage.length > check.decided * 0.6 && ofPage.some((f) => f.sure)) {
+    return [
+      makeFinding({
+        ...base,
+        ruleId: 'jourilo/page-language',
+        title: 'The page says it is in another language than it is',
+        kind: 'defect',
+        severity: 'serious',
+        confidence: 'high',
+        description: `<html lang="${pageLang}">, but ${ofPage.length} of ${check.decided} texts whose language could be told are ${LANGUAGE_NAMES[main]}.`,
+        impact:
+          'Screen readers pronounce the whole page with the wrong voice, and browsers offer the wrong translation.',
+        recommendation: `Set lang on <html> to the language of the page (lang="${main}").`,
+        standards: [wcag('3.1.1')],
+        evidence: evidence(ofPage),
+        occurrences: 1,
+        reproduction: [`Open ${obs.url} and compare <html lang> with the text of the page.`],
+      }),
+    ];
+  }
+
+  const out: Finding[] = [];
+  for (const sure of [true, false]) {
+    const items = check.foreign.filter((f) => f.sure === sure);
+    if (!items.length) continue;
+    out.push(
+      makeFinding({
+        ...base,
+        ruleId: sure ? 'jourilo/text-language' : 'jourilo/text-language-review',
+        title: sure
+          ? 'Text in another language than the page'
+          : 'Needs manual review: a short text looks like another language than the page',
+        kind: sure ? 'defect' : 'needs-review',
+        severity: sure ? 'moderate' : 'minor',
+        confidence: sure ? 'medium' : 'low',
+        description: `${items.length} text(s) are written in ${[...new Set(items.map((f) => LANGUAGE_NAMES[f.language]))].join(', ')} but carry lang="${items[0]!.lang ?? ''}" (told by function words and letters; names, quotes and code are left out).`,
+        impact:
+          'Visitors meet a sentence they may not understand, and screen readers read it with the wrong pronunciation.',
+        recommendation:
+          'Translate the text. If it is meant to be in another language, put that language on its element (e.g. <span lang="en">).',
+        standards: [wcag('3.1.2')],
+        evidence: evidence(items),
+        occurrences: items.length,
+        reproduction: [
+          `Open ${obs.url} at the ${vp} viewport.`,
+          `Find \`${items[0]!.selector}\` and read it.`,
+        ],
+      }),
+    );
+  }
+  return out;
+}
 
 export function keyboardFindings(obs: PageObservation): Finding[] {
   const kb = obs.keyboard;
