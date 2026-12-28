@@ -7,6 +7,8 @@ export type ProgressPhase =
   | 'discover'
   | 'setup'
   | 'capture'
+  /** What is being done with the page of the last `capture` line; only in the JSON progress. */
+  | 'step'
   | 'metrics'
   | 'forms'
   | 'consent'
@@ -26,4 +28,8 @@ export interface ProgressEvent {
   url?: string;
   /** The viewport this step works in. */
   viewport?: string;
+  /** Of a `step`: what is being done with the page (see CaptureStep). */
+  step?: string;
+  /** Of a `step`: the first screen of the page, just written, relative to the run folder. */
+  picture?: string;
 }

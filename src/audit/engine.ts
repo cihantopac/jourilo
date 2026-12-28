@@ -14,6 +14,7 @@ import {
   type PageObservation,
 } from '../browser/capture.js';
 import { consentVisit } from '../browser/consent-visit.js';
+import type { Restless } from '../browser/idle.js';
 import type { BrowserName } from '../browser/runtime.js';
 import {
   type GuardedSession,
@@ -457,6 +458,8 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
         );
       }
 
+      // What keeps this site's pages from going idle, learned on the first one.
+      const restless: Restless = new Set();
       // 1. Discover pages.
       if (!urls) {
         halt();
@@ -478,6 +481,9 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
             respectRobots: opts.respectRobots,
             timeoutMs: opts.timeoutMs,
             policy: session.guard.policy,
+            restless,
+            onVisit: (url) =>
+              progress({ phase: 'step', message: `  step     find     ${url}`, url, step: 'find' }),
             ...(opts.include ? { include: opts.include } : {}),
           }),
           signal,
@@ -547,6 +553,16 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
             });
             const capture = capturePage(ctx, url, vp, {
               runDir,
+              restless,
+              onStep: (step, picture) =>
+                progress({
+                  phase: 'step',
+                  message: `  step     ${step.padEnd(8)} ${redactUrl(url)}`,
+                  url: redactUrl(url),
+                  viewport: vp.name,
+                  step,
+                  ...(picture ? { picture } : {}),
+                }),
               primaryOrigin,
               guardToken: session.guard.token,
               timeoutMs: opts.timeoutMs,

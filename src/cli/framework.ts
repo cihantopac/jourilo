@@ -68,7 +68,8 @@ export function parse(cmd: Command, argv: string[]): Context {
   const json = Boolean(values.json);
   // The message keeps its place after the event's own fields; `at` is always last.
   const write = (fields: Partial<ProgressEvent>, msg: string) => {
-    if (quiet) return;
+    // What is being done with a page is for programs that show it; the plain output keeps one line per page.
+    if (quiet || (fields.phase === 'step' && !json)) return;
     process.stderr.write(
       json
         ? `${JSON.stringify({ type: 'progress', ...fields, message: msg.trim(), at: new Date().toISOString() })}\n`

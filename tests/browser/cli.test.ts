@@ -1668,6 +1668,8 @@ describe('cli structured progress (F35)', () => {
     total?: number;
     url?: string;
     viewport?: string;
+    step?: string;
+    picture?: string;
   }
 
   it('audit progress lines carry phase, done and total; manifest.json carries versions and scope', async () => {
@@ -1728,7 +1730,17 @@ describe('cli structured progress (F35)', () => {
         .filter(Boolean)
         .map((l) => JSON.parse(l) as ProgressLine)
         .filter((l) => l.type === 'progress');
-      const phases = ['launch', 'discover', 'setup', 'capture', 'metrics', 'forms', 'rules', 'report'];
+      const phases = [
+        'launch',
+        'discover',
+        'setup',
+        'capture',
+        'step',
+        'metrics',
+        'forms',
+        'rules',
+        'report',
+      ];
       for (const l of lines) expect(phases, l.message).toContain(l.phase);
       expect(lines[0]).toMatchObject({ phase: 'launch', message: 'Starting chromium …' });
 
@@ -1747,6 +1759,14 @@ describe('cli structured progress (F35)', () => {
       ]);
       // The message text is unchanged: the viewport padded to 8, then the redacted URL.
       expect(captures[1]!.message).toBe(`desktop  ${b}`);
+
+      // What happens to each page, and its first screen as soon as it is written.
+      const steps = lines.filter((l) => l.phase === 'step');
+      expect(new Set(steps.map((l) => l.step))).toEqual(new Set(['look', 'picture']));
+      const pictures = steps.filter((l) => l.picture);
+      expect(pictures.map((l) => [l.viewport, l.url])).toEqual(captures.map((l) => [l.viewport, l.url]));
+      const written = JSON.parse(stdout) as { runDir: string };
+      for (const l of pictures) expect(existsSync(join(written.runDir, l.picture!))).toBe(true);
 
       // One extra metrics visit per capture (--runs 2).
       const metrics = lines.filter((l) => l.phase === 'metrics');

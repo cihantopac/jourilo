@@ -1,6 +1,7 @@
 // Site discovery for Website Mode: starts at the target, reads robots.txt and sitemap.xml, follows same-origin
 // links found in the rendered DOM and ranks pages by how likely they are part of a key user journey.
 import type { BrowserContext } from 'playwright-core';
+import { type Restless, waitForIdle, watchTraffic } from '../browser/idle.js';
 import { guardedFetchText } from '../core/net-guard.js';
 import { redactUrl } from '../core/redact.js';
 import { type AddressPolicy, crawlKey, isCrawlable, normalizeForCrawl } from '../core/url-safety.js';
@@ -46,6 +47,10 @@ export interface CrawlOptions {
   include?: string[];
   /** Address policy for Node-side fetches (robots.txt, sitemaps). */
   policy: AddressPolicy;
+  /** What keeps the pages of this run from going idle (see browser/idle.ts). */
+  restless?: Restless;
+  /** Called with each page that is opened to look for links. */
+  onVisit?: (url: string) => void;
 }
 
 export interface CrawlResult {
@@ -182,6 +187,7 @@ export async function crawl(ctx: BrowserContext, start: string, opts: CrawlOptio
   // Visit pages (best first) to find more links, until we have enough candidates.
   const visited = new Set<string>();
   const page = await ctx.newPage();
+  const traffic = watchTraffic(page);
   try {
     while (visited.size < Math.max(opts.maxPages, 3) && visited.size < 30) {
       const next = queue
@@ -189,9 +195,10 @@ export async function crawl(ctx: BrowserContext, start: string, opts: CrawlOptio
         .sort((a, b) => rankUrl(b.url, b.depth) - rankUrl(a.url, a.depth))[0];
       if (!next) break;
       visited.add(next.url);
+      opts.onVisit?.(redactUrl(next.url));
       try {
         await page.goto(next.url, { waitUntil: 'domcontentloaded', timeout: opts.timeoutMs });
-        await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => undefined);
+        await waitForIdle(page, 3000, traffic, opts.restless);
         const finalUrl = page.url();
         if (new URL(finalUrl).origin !== origin) {
           skipped.push({ url: redactUrl(next.url), reason: `redirects off-origin` });
