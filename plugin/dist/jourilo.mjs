@@ -257,9 +257,9 @@ var init_workspace = __esm({
   }
 });
 
-// ../../../../../../../Users/cihan/Developer/jourilo/node_modules/axe-core/axe.js
+// node_modules/axe-core/axe.js
 var require_axe = __commonJS({
-  "../../../../../../../Users/cihan/Developer/jourilo/node_modules/axe-core/axe.js"(exports, module) {
+  "node_modules/axe-core/axe.js"(exports, module) {
     (function axeFunction(window2) {
       var global = window2;
       var document2 = window2.document;
