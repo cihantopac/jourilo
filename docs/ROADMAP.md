@@ -138,6 +138,11 @@ The deferred minors of 1.3.0 and 1.4.0 and F43 ([RELEASE-1.5.md](RELEASE-1.5.md)
 - **Capture:** contrast sampling time budget.
 - **F43:** warning when the workspace is inside `--repo`.
 
+## Done in 1.8.0
+
+Time ([RELEASE-1.8.md](RELEASE-1.8.md)): no waiting for requests that never end, `step` progress lines with the first screens
+while the run works, contrast on moving elements.
+
 ## Done in 1.7.0
 
 Accuracy on real sites ([RELEASE-1.7.md](RELEASE-1.7.md)): text in another language than the page, `--consent`, `--try`,
