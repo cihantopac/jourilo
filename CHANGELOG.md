@@ -4,7 +4,7 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
-## [1.8.1] - 2026-12-28
+## [1.8.1] - 2026-12-29
 
 ### Changed
 

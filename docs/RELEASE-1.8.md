@@ -1,4 +1,15 @@
-# Jourilo 1.8.0
+# Jourilo 1.8
+
+## 1.8.1 (2026-12-29)
+
+The rules and the run format are those of 1.8.0. Details are in the [changelog](../CHANGELOG.md).
+
+- **An embedded page is no longer called a keyboard trap.** `jourilo/keyboard-trap` reported every `<iframe>` with several
+  controls (a map, a video, a live demo), because the page's focused element stays the frame while Tab moves inside it.
+- **Faster keyboard walk.** Only the focus stops whose styles do not show the focus are photographed. On a small server
+  without a graphics card the step takes about half the time on two of three pages of a real site, and a third less on the
+  other.
+- **No verdict on a stop the page took focus from** while it was being looked at.
 
 ## 1.8.0 (2026-12-28)
 
