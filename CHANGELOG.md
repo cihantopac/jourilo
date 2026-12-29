@@ -4,6 +4,15 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-29
+
+### Fixed
+
+- **`jourilo/focus-obscured` is measured when the page has stopped moving.** On a page with `scroll-behavior: smooth`, or one
+  whose script scrolls to the focused element, a stop was read while the page was still moving: an element that only
+  passed behind a fixed bar was reported, and one that came to rest there could be missed. Stops are now reached
+  without the glide, and an element that looks covered is read again once it has kept its place.
+
 ## [1.8.1] - 2026-12-29
 
 ### Changed

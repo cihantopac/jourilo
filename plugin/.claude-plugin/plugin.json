@@ -1,7 +1,7 @@
 {
   "name": "jourilo",
   "displayName": "Jourilo",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "Open-source UX, accessibility and conversion auditor: walks products and user journeys in a real browser (Playwright), finds UX, accessibility (WCAG 2.2), performance and conversion problems with evidence, locates root causes, applies safe fixes and verifies them.",
   "author": {
     "name": "Cihan Topaç",

@@ -1,5 +1,13 @@
 # Jourilo 1.8
 
+## 1.8.2 (2026-12-29)
+
+The rules and the run format are those of 1.8.0. Details are in the [changelog](../CHANGELOG.md).
+
+- **Covered focus is measured at rest.** On a page that scrolls smoothly, `jourilo/focus-obscured` was read while the page
+  was still moving. It named elements that only passed behind a fixed bar, missed some that stopped there, and the list
+  changed from run to run.
+
 ## 1.8.1 (2026-12-29)
 
 The rules and the run format are those of 1.8.0. Details are in the [changelog](../CHANGELOG.md).
