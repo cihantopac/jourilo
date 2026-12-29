@@ -181,6 +181,13 @@ const FOCUS_STYLES = `(el) => {
     'before:' + before.content + ' ' + before.outlineStyle + ' ' + before.boxShadow + ' ' + before.borderTopStyle];
 }`;
 
+// The same styles of every focusable element while nothing has focus, kept in the page by element. A stop whose styles
+// differ from them needs no picture: the comparison after it loses focus sees the change.
+const REST_STYLES = `(() => {
+  const styles = ${FOCUS_STYLES};
+  return new Map(Array.from(document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]')).map((el) => [el, JSON.stringify(styles(el))]));
+})()`;
+
 const COUNT_FOCUSABLE = `(() => Array.from(document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]')).filter((e) => !e.disabled && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden').length)()`;
 
 /** Wraps plain-JS source `(el) => ...` as a function Playwright can serialize for ElementHandle.evaluate. */
@@ -293,6 +300,31 @@ async function heldFocus(page: Page, tabKey: string, selectors: string[]): Promi
   return inModal ? null : [...set];
 }
 
+const HAS_FOCUS = '(el) => el.getRootNode().activeElement === el';
+
+// Tab moves inside an embedded page while the document's active element stays the frame.
+const IS_FRAME = '(el) => !!el && /^i?frame$/i.test(el.tagName)';
+const FRAME_PRESSES = 60;
+
+/** Presses Tab until focus leaves the frame it is in; false when it is still there after FRAME_PRESSES. */
+async function passFrame(
+  page: Page,
+  frame: ElementHandle,
+  tabKey: string,
+  walk: KeyboardWalk,
+): Promise<boolean> {
+  for (let k = 0; k < FRAME_PRESSES; k++) {
+    await page.keyboard.press(tabKey);
+    walk.pressed++;
+    await settleFocus(page);
+    const inside = await frame
+      .evaluate(inPage('(el) => el.isConnected && document.activeElement === el'))
+      .catch(() => false);
+    if (!inside) return true;
+  }
+  return false;
+}
+
 /**
  * The area around a focus stop in page coordinates. Comparing it focused and with nothing focused shows indicators
  * that other elements draw (a sibling that lights up, a moving underline), which a style comparison of the element
@@ -325,6 +357,21 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
   let prevHandle: ElementHandle | null = null;
   let prevFocused: string[] | null = null;
   let prevShot: Buffer | null = null;
+  let prevShotSkipped = false;
+  const restStyles = await page.evaluateHandle(REST_STYLES).catch(() => null);
+  /** Do the styles recorded with focus differ from those before the walk? False when that is not known. */
+  const showsInStyles = async (el: ElementHandle, focused: string[] | null): Promise<boolean> =>
+    !!focused &&
+    !!restStyles &&
+    ((await restStyles
+      .evaluate(
+        (rest, [node, now]) => {
+          const before = (rest as Map<unknown, string>).get(node);
+          return before !== undefined && before !== now;
+        },
+        [el, JSON.stringify(focused)] as const,
+      )
+      .catch(() => false)) as boolean);
   const limit = Math.min(maxTabs, focusableCount + 12);
   const sequence: string[] = [];
   const newStop = (d: Omit<FocusStop, 'index' | 'indicatorChanges' | 'indicatorChecked'>): FocusStop => ({
@@ -368,11 +415,23 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
     await page.keyboard.press(tabKey);
     walk.pressed++;
     await settleFocus(page);
-    const handle = (await page.evaluateHandle('document.activeElement')) as ElementHandle;
-    const data = (await handle.evaluate(inPage(FOCUS_INFO))) as Omit<
-      FocusStop,
-      'index' | 'indicatorChanges' | 'indicatorChecked'
-    > | null;
+    let handle = (await page.evaluateHandle('document.activeElement')) as ElementHandle;
+    const readStop = async () =>
+      (await handle.evaluate(inPage(FOCUS_INFO))) as Omit<
+        FocusStop,
+        'index' | 'indicatorChanges' | 'indicatorChecked'
+      > | null;
+    let data = await readStop();
+    let isFrame = (await handle.evaluate(inPage(IS_FRAME)).catch(() => false)) as boolean;
+    // Still in the frame of the last stop: walk through the embedded page to what comes after it. Only a frame that
+    // focus cannot leave is judged below.
+    if (isFrame && data && sequence[sequence.length - 1] === data.selector) {
+      if (await passFrame(page, handle, tabKey, walk)) {
+        handle = (await page.evaluateHandle('document.activeElement')) as ElementHandle;
+        data = await readStop();
+        isFrame = (await handle.evaluate(inPage(IS_FRAME)).catch(() => false)) as boolean;
+      }
+    }
 
     // Tab did not move focus. On the last tab stop this is the end of the order (Firefox keeps activeElement on it
     // while focus goes to the browser UI); elsewhere a single element is holding focus.
@@ -390,10 +449,16 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
 
     // The new stop's focused state is recorded first: the comparison below may blur it for a moment.
     const isNewStop = !!data && !noMove && !stops.some((s) => s.selector === data.selector);
-    const curFocused = isNewStop
-      ? ((await handle.evaluate(inPage(FOCUS_STYLES)).catch(() => null)) as string[] | null)
-      : null;
-    const curShot = isNewStop ? await shotAround(page, data!.rect) : null;
+    // Focus in a frame shows inside the embedded page, so the frame element itself is not judged.
+    let curFocused =
+      isNewStop && !isFrame
+        ? ((await handle.evaluate(inPage(FOCUS_STYLES)).catch(() => null)) as string[] | null)
+        : null;
+    // A picture of every stop was most of the walk's time on a machine without a graphics card.
+    const curShotSkipped = !!curFocused && (await showsInStyles(handle, curFocused));
+    const curShot = curFocused && !curShotSkipped ? await shotAround(page, data!.rect) : null;
+    // A page can take focus away on its own (a demo or a chat that starts): what was read then is not a focused state.
+    if (curFocused && !(await handle.evaluate(inPage(HAS_FOCUS)).catch(() => false))) curFocused = null;
 
     // The previous stop is now unfocused: compare its styles to what we recorded while it had focus.
     if (prevHandle && prevFocused && stops.length) {
@@ -405,8 +470,18 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
         last.indicatorChanges = prevFocused.filter((s, k) => s !== unfocused[k]);
         last.indicatorChecked = true;
         // No style change on the element or its parent: look at the pixels around it with nothing focused.
+        // Its styles moved for another reason (a header that changed on scrolling): take the skipped picture now.
+        if (!last.indicatorChanges.length && prevShotSkipped) {
+          await prevHandle.evaluate(inPage('(el) => el.focus && el.focus()')).catch(() => undefined);
+          await settleFocus(page);
+          prevShot = await shotAround(page, last.rect);
+          if (!prevShot)
+            await handle.evaluate(inPage('(el) => el.focus && el.focus()')).catch(() => undefined);
+        }
         if (!last.indicatorChanges.length && prevShot) {
-          await handle.evaluate(inPage('(el) => el.blur && el.blur()')).catch(() => undefined);
+          await page
+            .evaluate('(() => { const el = document.activeElement; if (el && el.blur) el.blur(); })()')
+            .catch(() => undefined);
           const neutral = await shotAround(page, last.rect);
           await handle.evaluate(inPage('(el) => el.focus && el.focus()')).catch(() => undefined);
           if (neutral && !neutral.equals(prevShot))
@@ -430,6 +505,7 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
     }
     prevFocused = null;
     prevShot = null;
+    prevShotSkipped = false;
 
     if (!data) {
       // Focus left the document (end of the tab order).
@@ -488,6 +564,7 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
     }
     prevFocused = curFocused;
     prevShot = curShot;
+    prevShotSkipped = curShotSkipped;
     prevHandle = handle;
     stops.push(newStop(data));
   }
