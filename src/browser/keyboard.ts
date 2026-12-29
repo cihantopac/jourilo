@@ -344,7 +344,63 @@ async function shotAround(page: Page, r: Rect): Promise<Buffer | null> {
   ).catch(() => null);
 }
 
+/**
+ * Makes the page jump to a stop instead of gliding there. With `scroll-behavior: smooth` a stop would be read while it
+ * still passes behind a fixed bar, and the next key press would start from wherever the page happened to be. The sheet
+ * is adopted, so a content security policy does not block it; the returned function takes it away again.
+ */
+async function stopSmoothScrolling(page: Page): Promise<() => Promise<void>> {
+  const sheet = await page
+    .evaluateHandle(
+      `(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync('*, ::before, ::after { scroll-behavior: auto !important; }');
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        return sheet;
+      })()`,
+    )
+    .catch(() => null);
+  return async () => {
+    await sheet
+      ?.evaluate((own) => {
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== own);
+      })
+      .catch(() => undefined);
+  };
+}
+
+/** Waits until the focused element has kept its place for a few frames (a script may do the scrolling), at most 1 s. */
+async function settlePosition(page: Page): Promise<void> {
+  await page
+    .evaluate(
+      `new Promise((done) => {
+        const end = performance.now() + 1000;
+        let last = '', same = 0;
+        const look = () => {
+          const el = document.activeElement;
+          const r = el && el.getBoundingClientRect();
+          const now = r ? Math.round(r.left) + ' ' + Math.round(r.top) : '';
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 5 || performance.now() > end) done();
+          else requestAnimationFrame(look);
+        };
+        look();
+      })`,
+    )
+    .catch(() => undefined);
+}
+
 export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWalk> {
+  const restore = await stopSmoothScrolling(page);
+  try {
+    return await walkStops(page, maxTabs);
+  } finally {
+    await restore();
+  }
+}
+
+async function walkStops(page: Page, maxTabs: number): Promise<KeyboardWalk> {
   const focusableCount = (await page.evaluate(COUNT_FOCUSABLE)) as number;
   const stops: FocusStop[] = [];
   const walk: KeyboardWalk = { stops, focusableCount, completedCycle: false, trap: null, pressed: 0 };
@@ -422,6 +478,11 @@ export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWa
         'index' | 'indicatorChanges' | 'indicatorChecked'
       > | null;
     let data = await readStop();
+    // Covered now may only mean on its way: read it again once it has stopped moving.
+    if (data?.obscured) {
+      await settlePosition(page);
+      data = await readStop();
+    }
     let isFrame = (await handle.evaluate(inPage(IS_FRAME)).catch(() => false)) as boolean;
     // Still in the frame of the last stop: walk through the embedded page to what comes after it. Only a frame that
     // focus cannot leave is judged below.
