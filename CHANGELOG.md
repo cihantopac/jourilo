@@ -4,6 +4,20 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-30
+
+### Fixed
+
+- **A page with a moving 3D scene no longer uses up the whole run.** Without a graphics card a full-screen WebGL scene can
+  take a second or more per frame, and every step of a capture waits for frames. When a page with a canvas draws fewer
+  than 10 frames a second after loading, its WebGL scenes are held on their last picture. Pixels, layout and hit testing
+  stay as they are, and the run says so under its limitations.
+- **The keyboard and widget checks of a page have a time limit**: 90 seconds, and with `--max-duration` a share of the time
+  that is left. A walk that reaches it keeps the stops it has, and the run says how many of the page's focusable elements
+  they were.
+- **A run that is stopped during those checks keeps the page.** Its screenshots and findings were thrown away; now only the
+  unfinished checks are missing.
+
 ## [1.8.2] - 2026-12-29
 
 ### Fixed

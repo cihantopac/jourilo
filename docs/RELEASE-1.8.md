@@ -1,5 +1,14 @@
 # Jourilo 1.8
 
+## 1.8.3 (2026-12-30)
+
+The rules and the run format are those of 1.8.0. Details are in the [changelog](../CHANGELOG.md).
+
+- **Pages with a moving 3D scene.** On a machine without a graphics card, one such page used up a budget of 8 minutes and
+  the run came back empty. The scene is now held on its last picture once the page has loaded.
+- **No page can use up the run.** The keyboard and widget checks of a page have a time limit, and a page that was already
+  photographed is kept when the run is stopped.
+
 ## 1.8.2 (2026-12-29)
 
 The rules and the run format are those of 1.8.0. Details are in the [changelog](../CHANGELOG.md).

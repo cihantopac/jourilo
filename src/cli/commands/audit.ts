@@ -128,6 +128,7 @@ function stopController(ctx: Context, maxDurationS: number | undefined) {
     : undefined;
   return {
     signal: controller.signal,
+    endsAt: maxDurationS ? Date.now() + maxDurationS * 1000 : undefined,
     dispose: () => {
       process.off('SIGINT', onSignal);
       process.off('SIGTERM', onSignal);
@@ -209,6 +210,7 @@ export async function auditCommand(
       tryPages: flag(ctx, 'try'),
       onProgress: ctx.progress,
       signal: stop.signal,
+      ...(stop.endsAt === undefined ? {} : { endsAt: stop.endsAt }),
     };
     if (
       flag(ctx, 'ignore-robots') &&

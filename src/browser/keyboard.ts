@@ -51,6 +51,8 @@ export interface KeyboardWalk {
    */
   trap: { selectors: string[]; advice?: string; adviceWorks?: boolean; held?: number } | null;
   pressed: number;
+  /** The walk ended at its time limit: what comes after the last stop was not looked at. */
+  outOfTime?: boolean;
   // The browser build has no key that moves focus to links, so links were not part of the walk.
   skipsLinks?: boolean;
 }
@@ -391,16 +393,26 @@ async function settlePosition(page: Page): Promise<void> {
     .catch(() => undefined);
 }
 
-export async function keyboardWalk(page: Page, maxTabs = 60): Promise<KeyboardWalk> {
+export interface WalkLimits {
+  maxTabs?: number;
+  /** The walk starts no new stop after this many milliseconds: on some pages every frame takes seconds to draw. */
+  limitMs?: number;
+}
+
+export async function keyboardWalk(
+  page: Page,
+  { maxTabs = 60, limitMs = Number.POSITIVE_INFINITY }: WalkLimits = {},
+): Promise<KeyboardWalk> {
+  const deadline = Date.now() + limitMs;
   const restore = await stopSmoothScrolling(page);
   try {
-    return await walkStops(page, maxTabs);
+    return await walkStops(page, maxTabs, deadline);
   } finally {
     await restore();
   }
 }
 
-async function walkStops(page: Page, maxTabs: number): Promise<KeyboardWalk> {
+async function walkStops(page: Page, maxTabs: number, deadline: number): Promise<KeyboardWalk> {
   const focusableCount = (await page.evaluate(COUNT_FOCUSABLE)) as number;
   const stops: FocusStop[] = [];
   const walk: KeyboardWalk = { stops, focusableCount, completedCycle: false, trap: null, pressed: 0 };
@@ -468,6 +480,10 @@ async function walkStops(page: Page, maxTabs: number): Promise<KeyboardWalk> {
   let escaped = false;
   let i = 0;
   for (; i < limit; i++) {
+    if (Date.now() >= deadline) {
+      walk.outOfTime = true;
+      break;
+    }
     await page.keyboard.press(tabKey);
     walk.pressed++;
     await settleFocus(page);
