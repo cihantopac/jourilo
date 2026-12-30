@@ -20,6 +20,7 @@ import PROBE_SOURCE from './inpage/probe.js?raw';
 import { type KeyboardWalk, keyboardWalk } from './keyboard.js';
 import { asJourilo, inpageSource, isOwnConsoleMessage, isOwnException } from './own-activity.js';
 import { watchContext } from './session.js';
+import { holdSlowScenes } from './still-scenes.js';
 import { sendTargetHeaders, type TargetHeaders } from './target-headers.js';
 import { type RawVitals, READ_VITALS_SCRIPT, VITALS_INIT_SCRIPT } from './vitals.js';
 import { checkWidgets, type WidgetCheck } from './widgets.js';
@@ -188,6 +189,10 @@ export interface CaptureOptions {
   waitFor?: string;
   /** What kept earlier pages of this run from going idle; filled and read by every capture that shares it. */
   restless?: Restless;
+  /** The keyboard and widget checks of the page together take about this long at most. */
+  interactionLimitMs?: number;
+  /** Once aborted, the keyboard and widget checks are left; what was captured before them is returned. */
+  signal?: AbortSignal;
   /** Called when a page's capture moves on to its next step, and when its first screen has been photographed. */
   onStep?: (step: CaptureStep, picture?: string) => void;
 }
@@ -543,6 +548,41 @@ export async function firstLook(page: Page, runDir: string, mask: string[] = [])
   }
 }
 
+/** The part of the interaction limit the keyboard walk may use; the widget checks get the rest. */
+const WALK_SHARE = 0.7;
+/** One step under way at a limit gets this long to end. */
+const SLOW_STEP_MS = 3000;
+
+/**
+ * The result of an interactive check, or null when it fails, takes longer than `ms`, or the run is stopped meanwhile;
+ * `errors` then says which. The check itself ends when the page is closed.
+ */
+async function inTime<T>(
+  name: string,
+  check: Promise<T>,
+  { ms, signal, errors }: { ms: number; signal: AbortSignal | undefined; errors: string[] },
+): Promise<T | null> {
+  let timer: NodeJS.Timeout | undefined;
+  let onAbort: () => void = () => undefined;
+  const late = new Promise<never>((_, reject) => {
+    onAbort = () => reject(new Error('not finished when the run was stopped'));
+    if (signal?.aborted) onAbort();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    if (Number.isFinite(ms))
+      timer = setTimeout(() => reject(new Error('stopped at its time limit; the page reacts slowly')), ms);
+  });
+  check.catch(() => undefined);
+  try {
+    return await Promise.race([check, late]);
+  } catch (e) {
+    errors.push(`${name}: ${(e as Error).message.split('\n')[0]}`);
+    return null;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
 export async function capturePage(
   ctx: BrowserContext,
   url: string,
@@ -621,6 +661,7 @@ export async function capturePage(
       obs.errors.push(`vitals: ${e.message.split('\n')[0]}`);
       return null;
     })) as RawVitals | null;
+    const sceneWasHeld = await holdSlowScenes(page);
 
     obs.probe = (await page
       .evaluate(
@@ -713,6 +754,12 @@ export async function capturePage(
         );
     }
 
+    // Asked before the widget checks, which may load the page again.
+    if (await sceneWasHeld?.())
+      obs.errors.push(
+        'a moving 3D scene was held on one picture after loading, because every frame of it took too long to draw here',
+      );
+
     if (opts.keyboard !== false) {
       // Keys and widget operation must not change data or leave the site: from here on the page is read-only.
       const guard = await installRequestGuard(page, {
@@ -725,16 +772,26 @@ export async function capturePage(
       live.ignore(guard.isBlocked);
       obs.blockedActions = guard.blocked;
       opts.onStep?.('keyboard');
-      obs.keyboard = await keyboardWalk(page).catch((e: Error) => {
-        obs.errors.push(`keyboard: ${e.message.split('\n')[0]}`);
-        return null;
+      const limitMs = opts.interactionLimitMs ?? Number.POSITIVE_INFINITY;
+      const end = Date.now() + limitMs;
+      const walkMs = limitMs * WALK_SHARE;
+      obs.keyboard = await inTime('keyboard', keyboardWalk(page, { limitMs: walkMs }), {
+        ms: walkMs + SLOW_STEP_MS,
+        signal: opts.signal,
+        errors: obs.errors,
       });
+      if (obs.keyboard?.outOfTime)
+        obs.errors.push(
+          `keyboard: stopped at its time limit after ${obs.keyboard.stops.length} of ${obs.keyboard.focusableCount} focusable elements; the page reacts slowly`,
+        );
       // Widgets change page state (open/close), so they run last.
       opts.onStep?.('widgets');
-      obs.widgets = await checkWidgets(page).catch((e: Error) => {
-        obs.errors.push(`widgets: ${e.message.split('\n')[0]}`);
-        return null;
-      });
+      if (!opts.signal?.aborted)
+        obs.widgets = await inTime('widgets', checkWidgets(page), {
+          ms: Math.max(SLOW_STEP_MS, end - Date.now()),
+          signal: opts.signal,
+          errors: obs.errors,
+        });
     }
   } finally {
     await page.close().catch(() => undefined);

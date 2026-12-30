@@ -167,12 +167,28 @@ export interface AuditOptions {
    * the browser at once, are turned off.
    */
   signal?: AbortSignal;
+  /** When the caller's time budget ends (epoch milliseconds); it aborts `signal` itself. */
+  endsAt?: number;
 }
 
 export interface AuditOutput {
   run: Run;
   runDir: string;
   observations: PageObservation[];
+}
+
+/** The longest the keyboard and widget checks of one page may take. */
+const INTERACTION_LIMIT_MS = 90_000;
+const SHORTEST_INTERACTION_MS = 5_000;
+
+/**
+ * How long the next page may spend on them. With a time budget it is a share of what is left, so that one page that
+ * reacts slowly does not use up the time of the others; a quarter is kept for loading and photographing.
+ */
+export function interactionLimit(leftMs: number | null, pagesLeft: number): number {
+  if (leftMs === null) return INTERACTION_LIMIT_MS;
+  const share = (leftMs * 0.75) / Math.max(1, pagesLeft);
+  return Math.round(Math.min(INTERACTION_LIMIT_MS, Math.max(SHORTEST_INTERACTION_MS, share)));
 }
 
 /** Thrown at a stop point once `AuditOptions.signal` is aborted; ends the browsing phase, not the run. */
@@ -547,6 +563,10 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
 
       // 2. Capture every page in every viewport. A stop gives the page in progress STOP_GRACE_MS to finish.
       const primaryOrigin = new URL(urls?.[0]?.url ?? target).origin;
+      // Keyboard walks are for keyboard devices; skip them on touch viewports unless only touch was requested.
+      const isWalked = (vp: Viewport) =>
+        !opts.inventoryOnly && !!opts.keyboard && (!vp.hasTouch || opts.viewports.every((v) => v.hasTouch));
+      let walksLeft = urls.length * opts.viewports.filter(isWalked).length;
       for (const vp of opts.viewports) {
         halt();
         const ctx = await newContext(browser, vp, {
@@ -583,11 +603,12 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
               guardToken: session.guard.token,
               timeoutMs: opts.timeoutMs,
               mask: opts.mask,
-              // Keyboard walks are for keyboard devices; skip them on touch viewports unless only touch was requested.
-              keyboard:
-                !opts.inventoryOnly &&
-                opts.keyboard &&
-                (!vp.hasTouch || opts.viewports.every((v) => v.hasTouch)),
+              keyboard: isWalked(vp),
+              interactionLimitMs: interactionLimit(
+                opts.endsAt === undefined ? null : opts.endsAt - Date.now(),
+                walksLeft,
+              ),
+              ...(signal ? { signal } : {}),
               axe: !opts.inventoryOnly,
               throttle: opts.throttle,
               ...(opts.evidence ? { evidence: opts.evidence } : {}),
@@ -600,6 +621,7 @@ export async function runAudit(ws: Workspace, opts: AuditOptions): Promise<Audit
               for (const f of [full, fold]) rmSync(join(runDir, f), { force: true });
             });
             observations.push(obs);
+            if (isWalked(vp)) walksLeft--;
           }
         } finally {
           await ctx.close().catch(() => undefined);
