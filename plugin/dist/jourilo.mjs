@@ -44751,17 +44751,34 @@ async function firstLook(page, runDir, mask = []) {
 }
 var WALK_SHARE = 0.7;
 var SLOW_STEP_MS = 3e3;
-async function inTime(name, check, { ms, signal, errors }) {
+var FINISH_MS = 1500;
+function afterStop(signal) {
   let timer;
   let onAbort = () => void 0;
-  const late = new Promise((_, reject) => {
-    onAbort = () => reject(new Error("not finished when the run was stopped"));
+  const over = new Promise((resolve11) => {
+    onAbort = () => {
+      timer = setTimeout(resolve11, FINISH_MS);
+    };
     if (signal?.aborted) onAbort();
-    signal?.addEventListener("abort", onAbort, { once: true });
+    else signal?.addEventListener("abort", onAbort, { once: true });
+  });
+  return {
+    over,
+    cancel: () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    }
+  };
+}
+async function inTime(name, check, { ms, stopped, errors }) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    void stopped.then(() => reject(new Error("not finished when the run was stopped")));
     if (Number.isFinite(ms))
       timer = setTimeout(() => reject(new Error("stopped at its time limit; the page reacts slowly")), ms);
   });
   check.catch(() => void 0);
+  late.catch(() => void 0);
   try {
     return await Promise.race([check, late]);
   } catch (e) {
@@ -44769,7 +44786,6 @@ async function inTime(name, check, { ms, signal, errors }) {
     return null;
   } finally {
     clearTimeout(timer);
-    signal?.removeEventListener("abort", onAbort);
   }
 }
 async function capturePage(ctx, url, vp, opts) {
@@ -44936,11 +44952,16 @@ async function capturePage(ctx, url, vp, opts) {
       obs.blockedActions = guard.blocked;
       opts.onStep?.("keyboard");
       const limitMs = opts.interactionLimitMs ?? Number.POSITIVE_INFINITY;
+      const stop = afterStop(opts.signal);
+      let isOver = false;
+      void stop.over.then(() => {
+        isOver = true;
+      });
       const end = Date.now() + limitMs;
       const walkMs = limitMs * WALK_SHARE;
       obs.keyboard = await inTime("keyboard", keyboardWalk(page, { limitMs: walkMs }), {
         ms: walkMs + SLOW_STEP_MS,
-        signal: opts.signal,
+        stopped: stop.over,
         errors: obs.errors
       });
       if (obs.keyboard?.outOfTime)
@@ -44948,12 +44969,13 @@ async function capturePage(ctx, url, vp, opts) {
           `keyboard: stopped at its time limit after ${obs.keyboard.stops.length} of ${obs.keyboard.focusableCount} focusable elements; the page reacts slowly`
         );
       opts.onStep?.("widgets");
-      if (!opts.signal?.aborted)
+      if (!isOver)
         obs.widgets = await inTime("widgets", checkWidgets(page), {
           ms: Math.max(SLOW_STEP_MS, end - Date.now()),
-          signal: opts.signal,
+          stopped: stop.over,
           errors: obs.errors
         });
+      stop.cancel();
     }
   } finally {
     await page.close().catch(() => void 0);

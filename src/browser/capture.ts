@@ -191,7 +191,7 @@ export interface CaptureOptions {
   restless?: Restless;
   /** The keyboard and widget checks of the page together take about this long at most. */
   interactionLimitMs?: number;
-  /** Once aborted, the keyboard and widget checks are left; what was captured before them is returned. */
+  /** Once aborted, the keyboard and widget checks end within FINISH_MS; what was captured before them is returned. */
   signal?: AbortSignal;
   /** Called when a page's capture moves on to its next step, and when its first screen has been photographed. */
   onStep?: (step: CaptureStep, picture?: string) => void;
@@ -552,6 +552,28 @@ export async function firstLook(page: Page, runDir: string, mask: string[] = [])
 const WALK_SHARE = 0.7;
 /** One step under way at a limit gets this long to end. */
 const SLOW_STEP_MS = 3000;
+/** A check under way when the run is stopped gets this long to end: less than the engine waits for the whole page. */
+const FINISH_MS = 1500;
+
+/** Settles FINISH_MS after `signal` was aborted; `cancel` takes the listener and the timer away. */
+function afterStop(signal: AbortSignal | undefined): { over: Promise<void>; cancel: () => void } {
+  let timer: NodeJS.Timeout | undefined;
+  let onAbort: () => void = () => undefined;
+  const over = new Promise<void>((resolve) => {
+    onAbort = () => {
+      timer = setTimeout(resolve, FINISH_MS);
+    };
+    if (signal?.aborted) onAbort();
+    else signal?.addEventListener('abort', onAbort, { once: true });
+  });
+  return {
+    over,
+    cancel: () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    },
+  };
+}
 
 /**
  * The result of an interactive check, or null when it fails, takes longer than `ms`, or the run is stopped meanwhile;
@@ -560,18 +582,16 @@ const SLOW_STEP_MS = 3000;
 async function inTime<T>(
   name: string,
   check: Promise<T>,
-  { ms, signal, errors }: { ms: number; signal: AbortSignal | undefined; errors: string[] },
+  { ms, stopped, errors }: { ms: number; stopped: Promise<void>; errors: string[] },
 ): Promise<T | null> {
   let timer: NodeJS.Timeout | undefined;
-  let onAbort: () => void = () => undefined;
   const late = new Promise<never>((_, reject) => {
-    onAbort = () => reject(new Error('not finished when the run was stopped'));
-    if (signal?.aborted) onAbort();
-    signal?.addEventListener('abort', onAbort, { once: true });
+    void stopped.then(() => reject(new Error('not finished when the run was stopped')));
     if (Number.isFinite(ms))
       timer = setTimeout(() => reject(new Error('stopped at its time limit; the page reacts slowly')), ms);
   });
   check.catch(() => undefined);
+  late.catch(() => undefined);
   try {
     return await Promise.race([check, late]);
   } catch (e) {
@@ -579,7 +599,6 @@ async function inTime<T>(
     return null;
   } finally {
     clearTimeout(timer);
-    signal?.removeEventListener('abort', onAbort);
   }
 }
 
@@ -773,11 +792,16 @@ export async function capturePage(
       obs.blockedActions = guard.blocked;
       opts.onStep?.('keyboard');
       const limitMs = opts.interactionLimitMs ?? Number.POSITIVE_INFINITY;
+      const stop = afterStop(opts.signal);
+      let isOver = false;
+      void stop.over.then(() => {
+        isOver = true;
+      });
       const end = Date.now() + limitMs;
       const walkMs = limitMs * WALK_SHARE;
       obs.keyboard = await inTime('keyboard', keyboardWalk(page, { limitMs: walkMs }), {
         ms: walkMs + SLOW_STEP_MS,
-        signal: opts.signal,
+        stopped: stop.over,
         errors: obs.errors,
       });
       if (obs.keyboard?.outOfTime)
@@ -786,12 +810,13 @@ export async function capturePage(
         );
       // Widgets change page state (open/close), so they run last.
       opts.onStep?.('widgets');
-      if (!opts.signal?.aborted)
+      if (!isOver)
         obs.widgets = await inTime('widgets', checkWidgets(page), {
           ms: Math.max(SLOW_STEP_MS, end - Date.now()),
-          signal: opts.signal,
+          stopped: stop.over,
           errors: obs.errors,
         });
+      stop.cancel();
     }
   } finally {
     await page.close().catch(() => undefined);

@@ -80,13 +80,41 @@ describe('a page that reacts slowly to the keyboard', () => {
         }, 600);
       },
     });
-    expect(Date.now() - stoppedAt).toBeLessThan(2500);
+    expect(Date.now() - stoppedAt).toBeLessThan(3000);
     await context.close();
     expect(seen.screenshot).toBeTruthy();
     expect(seen.probe?.inventory).toBeTruthy();
     expect(seen.keyboard).toBeNull();
     expect(seen.errors).toContain('keyboard: not finished when the run was stopped');
     expect(readdirSync(join(runDir, 'screenshots')).length).toBeGreaterThan(0);
+  }, 30_000);
+});
+
+describe('a stop during the keyboard check of a normal page', () => {
+  it('lets the check finish', async () => {
+    const browser = await chromium.launch();
+    const runDir = mkdtempSync(join(tmpdir(), 'jourilo-limit-'));
+    const quick =
+      '<!doctype html><html lang="en"><title>Quick</title><h1>Quick</h1><a href="/a">A</a> <a href="/b">B</a></html>';
+    const server = createServer((_, res) => res.setHeader('content-type', 'text/html').end(quick));
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const context = await browser.newContext();
+    const stop = new AbortController();
+    const stopped = { runDir, axe: false, signal: stop.signal };
+    const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    const seen = await capturePage(context, address, VIEWPORT, {
+      ...stopped,
+      interactionLimitMs: 60_000,
+      onStep: (step) => {
+        if (step === 'keyboard') stop.abort('max-duration');
+      },
+    });
+    await browser.close();
+    server.close();
+    rmSync(runDir, { recursive: true, force: true });
+    expect(seen.keyboard?.completedCycle).toBe(true);
+    expect(seen.widgets).not.toBeNull();
+    expect(seen.errors).toEqual([]);
   }, 30_000);
 });
 
